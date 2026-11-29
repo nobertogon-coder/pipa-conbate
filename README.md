@@ -1,11 +1,9 @@
-# Pipa Combate Online
+# Pipa Combate 67 • Online
 
-Jogo multiplayer de pipa em tempo real feito em HTML5 Canvas, Web Audio API e MQTT over WebSocket, pronto para rodar no GitHub Pages ou Render.
+Jogo multiplayer de pipa em tempo real feito em HTML5 Canvas, Web Audio API e MQTT over WebSocket.
 
-## Arquivos do Repositório
-- `index.html`: Jogo completo (lobby, física de vento, rabiola articulada, debique, relógio com áudio sintetizado, relo entre jogadores reais e convite via WhatsApp).
-- `render.yaml`: Configuração automática de deploy estático no Render.
-
-## Como publicar no GitHub e Render
-1. Suba `index.html`, `render.yaml` e `README.md` para a branch `main` de um repositório no GitHub.
-2. No painel do Render, clique em **New +** > **Blueprint** (ou **Static Site**), conecte o repositório e conclua o deploy.
+## Recursos
+- Arena ampla (`2400x1250`) com câmera panorâmica e **Radar 67** para localizar jogadores.
+- Otimizado para jogar com o celular de lado (orientação paisagem / tela cheia).
+- **Zona Segura 67** no respawn com escudo temporário ao voltar na morra.
+- Ambientação temática com o numeral **67**, **SESSENTA E SETE** e o símbolo das mãos do gesto 67.
