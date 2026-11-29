@@ -1,9 +1,8 @@
-# Pipa Combate 67 • Online
+# Pipa Combate 67 • Six Seven
 
 Jogo multiplayer de pipa em tempo real feito em HTML5 Canvas, Web Audio API e MQTT over WebSocket.
 
-## Recursos
-- Arena ampla (`2400x1250`) com câmera panorâmica e **Radar 67** para localizar jogadores.
-- Otimizado para jogar com o celular de lado (orientação paisagem / tela cheia).
-- **Zona Segura 67** no respawn com escudo temporário ao voltar na morra.
-- Ambientação temática com o numeral **67**, **SESSENTA E SETE** e o símbolo das mãos do gesto 67.
+## Novidades
+- **Pipa Six Seven (`🙌 Pipa Six Seven`):** modelo especial com mãos animadas balançando nas laterais, escolha livre de cor e opção de voar **Com Rabiola** ou **Sem Rabiola**.
+- **5 Níveis de Zoom na Câmera:** alterna entre *Muito Perto (1.55x)*, *Perto (1.25x)*, *Médio (1.0x)*, *Longe (0.72x)* e *Muito Longe (0.50x)*.
+- **Proteção de 3 Segundos:** escudo temporário ao entrar ou voltar após levar um corte.
