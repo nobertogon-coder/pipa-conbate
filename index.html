@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#0369a1">
 <title>Pipa Combate 67 • Six Seven Arena</title>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
     --primary: #ea580c;
@@ -304,6 +305,37 @@
     font-weight: 800;
     font-size: 10px;
     cursor: pointer;
+  }
+
+
+  .btn-voice {
+    padding: 5px 9px;
+    background: rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    border-radius: 8px;
+    font-weight: 900;
+    font-size: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-voice.active {
+    background: #22c55e;
+    color: #052e16;
+    border-color: #16a34a;
+    animation: pulseMic 1.1s infinite alternate;
+  }
+  @keyframes pulseMic { from { opacity: 0.85; } to { opacity: 1; } }
+  .god-badge {
+    display: none;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #fde047, #f59e0b);
+    color: #451a03;
   }
 
   /* Mini Player de Música (Forrest Frank) */
@@ -618,15 +650,18 @@
       <div class="status-row">
         <span class="status-badge" id="net-status">● CONECTANDO...</span>
         <span class="shield-badge" id="shield-status">🛡️ PROTEÇÃO: 3s</span>
+        <span class="god-badge" id="god-status">👑 LINHA INVENCÍVEL</span>
       </div>
       <div id="hud-player-info" style="font-weight:800; margin-bottom:2px;"></div>
       <div style="font-size:9px; color:#cbd5e1;">Tensão de Relo:</div>
       <div class="bar-wrap"><div id="tension-bar"></div></div>
       <div class="hud-actions">
+        <button class="btn-voice" id="btn-voice-chat" title="Ligar/Desligar microfone ao vivo">🎙️ Voz: OFF</button>
         <button class="btn-wpp" id="btn-share-wpp">📲 WhatsApp</button>
         <button class="btn-copy" id="btn-copy-link" title="Copiar link">🔗</button>
         <button class="btn-fs" id="btn-fullscreen" title="Tela Cheia / Deitar">⛶</button>
       </div>
+      <div id="voice-audio-container" style="display:none;"></div>
       <div class="music-bar">
         <button class="btn-music" id="btn-music-toggle" title="Tocar / Pausar">⏸️</button>
         <button class="btn-music" id="btn-music-next" title="Próxima música">⏭️</button>
@@ -891,6 +926,118 @@
 
   document.getElementById('btn-music-next').addEventListener('click', () => {
     loadAndPlayTrack(currentTrackIdx + 1);
+  });
+
+
+  // =========================================================
+  // REGRA ESPECIAL: JOGADOR "A mãe" (LINHA NUNCA LEVA RELO)
+  // =========================================================
+  function isUnbreakablePlayer(name) {
+    if (!name) return false;
+    const norm = name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return norm === 'a mae' || norm === 'amae';
+  }
+
+  // =========================================================
+  // CHAT DE VOZ AO VIVO ENTRE JOGADORES DA SALA (WEBRTC / PEERJS)
+  // =========================================================
+  let peerInstance = null;
+  let localVoiceStream = null;
+  let voiceEnabled = false;
+  const activeCalls = {};
+  const speakingPeers = {};
+
+  function getPeerIdForPlayer(playerId) {
+    return 'pipa67_voice_' + roomName.replace(/[^a-zA-Z0-9]/g, '') + '_' + playerId;
+  }
+
+  function initVoicePeer() {
+    if (typeof Peer === 'undefined' || peerInstance) return;
+    const myPeerId = getPeerIdForPlayer(myId);
+    peerInstance = new Peer(myPeerId, {
+      debug: 0
+    });
+
+    peerInstance.on('call', (call) => {
+      // Responde automaticamente mesmo se o usuário local ainda não ativou o microfone (permite ouvir os outros)
+      call.answer(localVoiceStream || undefined);
+      setupCallAudio(call);
+    });
+
+    peerInstance.on('error', () => {});
+  }
+
+  function setupCallAudio(call) {
+    const remotePeer = call.peer;
+    activeCalls[remotePeer] = call;
+
+    call.on('stream', (remoteStream) => {
+      let audioEl = document.getElementById('audio_' + remotePeer);
+      if (!audioEl) {
+        audioEl = document.createElement('audio');
+        audioEl.id = 'audio_' + remotePeer;
+        audioEl.autoplay = true;
+        audioEl.playsInline = true;
+        document.getElementById('voice-audio-container').appendChild(audioEl);
+      }
+      audioEl.srcObject = remoteStream;
+      audioEl.play().catch(() => {});
+      speakingPeers[remotePeer] = Date.now();
+    });
+
+    call.on('close', () => {
+      delete activeCalls[remotePeer];
+      const el = document.getElementById('audio_' + remotePeer);
+      if (el) el.remove();
+    });
+  }
+
+  function connectVoiceToAllPlayers() {
+    if (!peerInstance || !peerInstance.open || !localVoiceStream) return;
+    Object.keys(players).forEach((pid) => {
+      if (pid === myId) return;
+      const targetPeer = getPeerIdForPlayer(pid);
+      if (!activeCalls[targetPeer]) {
+        try {
+          const call = peerInstance.call(targetPeer, localVoiceStream);
+          if (call) setupCallAudio(call);
+        } catch (e) {}
+      }
+    });
+  }
+
+  document.getElementById('btn-voice-chat').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-voice-chat');
+    if (!voiceEnabled) {
+      try {
+        localVoiceStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false
+        });
+        voiceEnabled = true;
+        btn.classList.add('active');
+        btn.textContent = '🎙️ Voz: ON';
+        addFeed('🎙️ Microfone ativado! Conversando ao vivo na sala.');
+
+        // Reconecta chamadas existentes enviando o microfone
+        Object.values(activeCalls).forEach(c => c.close());
+        for (const k in activeCalls) delete activeCalls[k];
+        connectVoiceToAllPlayers();
+      } catch (err) {
+        addFeed('⚠️ Permita o acesso ao microfone no navegador.');
+      }
+    } else {
+      voiceEnabled = false;
+      if (localVoiceStream) {
+        localVoiceStream.getTracks().forEach(t => t.stop());
+        localVoiceStream = null;
+      }
+      Object.values(activeCalls).forEach(c => c.close());
+      for (const k in activeCalls) delete activeCalls[k];
+      btn.classList.remove('active');
+      btn.textContent = '🎙️ Voz: OFF';
+      addFeed('🔇 Microfone desativado.');
+    }
   });
 
   // --- Tela Cheia e Orientação Paisagem (Celular de Lado) ---
@@ -1209,6 +1356,7 @@
           tail
         };
         addFeed(`🪁 ${remote.name} entrou na sala!`);
+        if (voiceEnabled) setTimeout(connectVoiceToAllPlayers, 600);
       } else {
         Object.assign(players[remote.id], remote, {
           hasTail: remoteHasTail,
@@ -1218,6 +1366,7 @@
       players[remote.id].lastSeen = Date.now();
     } else if (data.type === 'cut') {
       if (data.victimId === myId && players[myId] && players[myId].alive) {
+        if (isUnbreakablePlayer(players[myId].name)) return;
         handleMyCut(data.killerName);
       }
       addFeed(`✂️ ${data.killerName} cortou ${data.victimName}!`);
@@ -1256,6 +1405,10 @@
     camY = players[myId].y;
     hadShieldLastFrame = true;
     initNetwork(roomName);
+    initVoicePeer();
+    if (isUnbreakablePlayer(nick)) {
+      document.getElementById('god-status').style.display = 'inline-block';
+    }
 
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('hud').style.display = 'block';
@@ -1440,11 +1593,25 @@
           const powerA = LINE_POWER[a.lineType] * bonusA * (0.85 + Math.random() * 0.3);
           const powerB = LINE_POWER[b.lineType] * bonusB * (0.85 + Math.random() * 0.3);
 
-          a.tension += powerB * 1.9;
-          b.tension += powerA * 1.9;
+          // "A mãe" nunca acumula tensão e nunca leva relo
+          if (isUnbreakablePlayer(a.name)) {
+            a.tension = 0;
+          } else {
+            a.tension += powerB * 1.9;
+          }
+
+          if (isUnbreakablePlayer(b.name)) {
+            b.tension = 0;
+          } else {
+            b.tension += powerA * 1.9;
+          }
 
           if (a.tension >= 100 || b.tension >= 100) {
             const loser = a.tension >= b.tension ? a : b;
+            if (isUnbreakablePlayer(loser.name)) {
+              loser.tension = 0;
+              continue;
+            }
             const winner = loser === a ? b : a;
             winner.kills++;
             winner.tension = 0;
@@ -1836,6 +2003,11 @@
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
       ctx.setLineDash([8, 6]);
       ctx.lineWidth = 2.2;
+    } else if (isUnbreakablePlayer(k.name)) {
+      ctx.strokeStyle = '#fde047';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 8;
+      ctx.lineWidth = 2.8;
     } else {
       ctx.strokeStyle = k.lineType === 'chilena' ? '#f43f5e' : (k.lineType === 'cerol' ? '#facc15' : 'rgba(255,255,255,0.88)');
       ctx.lineWidth = k.pulling ? 2.4 : 1.4;
@@ -1894,12 +2066,14 @@
       ctx.restore();
     }
 
+    const isTalking = (k.id === myId && voiceEnabled) || (Date.now() - (speakingPeers[getPeerIdForPlayer(k.id)] || 0) < 4000);
+    const displayTag = `${isUnbreakablePlayer(k.name) ? '👑 ' : ''}${k.name}${isTalking ? ' 🎙️' : ''}`;
     ctx.font = 'bold 12px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(0,0,0,0.65)';
-    ctx.fillText(k.name, k.x + 1, k.y - 35);
-    ctx.fillStyle = k.id === myId ? '#fde047' : '#ffffff';
-    ctx.fillText(k.name, k.x, k.y - 36);
+    ctx.fillText(displayTag, k.x + 1, k.y - 35);
+    ctx.fillStyle = isUnbreakablePlayer(k.name) ? '#fde047' : (k.id === myId ? '#fde047' : '#ffffff');
+    ctx.fillText(displayTag, k.x, k.y - 36);
   }
 
   function drawMinimap() {
