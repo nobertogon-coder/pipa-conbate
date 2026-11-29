@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="screen-orientation" content="landscape">
 <meta name="theme-color" content="#0369a1">
-<title>Pipa Combate Online • Arena Multiplayer</title>
+<title>Pipa Combate 67 • Arena Landscape</title>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
   :root {
     --primary: #ea580c;
     --primary-glow: rgba(234, 88, 12, 0.45);
-    --bg-dark: rgba(15, 23, 42, 0.78);
-    --glass-border: rgba(255, 255, 255, 0.16);
+    --bg-dark: rgba(15, 23, 42, 0.76);
+    --glass-border: rgba(255, 255, 255, 0.18);
     --accent: #fbbf24;
   }
 
@@ -42,7 +43,31 @@
   }
 
   /* =========================================================
-     TELA DE LOGIN / LOBBY MODERNO
+     AVISO PARA VIRAR O CELULAR (MODO RETRATO -> PAISAGEM)
+     ========================================================= */
+  #rotate-banner {
+    display: none;
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.92);
+    color: #fde047;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    z-index: 200;
+    border: 1px solid #fbbf24;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+  @media (orientation: portrait) {
+    #rotate-banner { display: block; }
+  }
+
+  /* =========================================================
+     TELA DE LOGIN / LOBBY COMPACTA (CABE EM PAISAGEM E RETRATO)
      ========================================================= */
   #login-screen {
     position: fixed;
@@ -52,29 +77,29 @@
     align-items: center;
     justify-content: center;
     z-index: 100;
-    padding: 16px;
+    padding: 12px;
     overflow-y: auto;
   }
 
   .card {
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
-    border-radius: 24px;
-    padding: 24px;
+    border-radius: 20px;
+    padding: 18px 22px;
     width: 100%;
-    max-width: 440px;
-    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.5);
+    max-width: 560px;
+    box-shadow: 0 25px 65px rgba(0, 0, 0, 0.55);
     color: #0f172a;
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.7);
   }
 
   .card-header {
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
 
   .card-header h1 {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 900;
     background: linear-gradient(90deg, #0369a1, #ea580c);
     -webkit-background-clip: text;
@@ -85,86 +110,88 @@
 
   .card-header p {
     color: #475569;
-    font-size: 13px;
-    margin-top: 2px;
+    font-size: 12px;
   }
 
-  .form-group { margin-bottom: 13px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  .form-group { margin-bottom: 8px; }
   .form-group label {
     display: block;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
     color: #334155;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     text-transform: uppercase;
     letter-spacing: 0.4px;
   }
 
   .form-group input[type="text"], .form-group select {
     width: 100%;
-    padding: 12px 14px;
+    padding: 9px 12px;
     border: 2px solid #cbd5e1;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 600;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
     color: #0f172a;
     outline: none;
     background: #f8fafc;
-    transition: border-color 0.2s, box-shadow 0.2s;
   }
 
   .form-group input[type="text"]:focus, .form-group select:focus {
     border-color: #0284c7;
     background: #fff;
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
   }
-
-  .row { display: flex; gap: 10px; }
-  .row .form-group { flex: 1; }
 
   .color-picker {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
-    justify-content: center;
-    padding: 4px 0;
+    align-items: center;
+    padding-top: 2px;
   }
 
   .color-dot {
-    width: 36px;
-    height: 36px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     cursor: pointer;
-    border: 3px solid #fff;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    transition: transform 0.15s, box-shadow 0.15s;
+    border: 2.5px solid #fff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.22);
+    transition: transform 0.15s;
   }
 
   .color-dot.active {
     transform: scale(1.18);
-    box-shadow: 0 0 0 3px #0f172a;
+    box-shadow: 0 0 0 2.5px #0f172a;
   }
 
   .btn-play {
     width: 100%;
-    padding: 16px;
+    padding: 13px;
     background: linear-gradient(135deg, #ea580c, #f97316);
     border: none;
-    border-radius: 14px;
+    border-radius: 12px;
     color: #fff;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 900;
     cursor: pointer;
     text-transform: uppercase;
     letter-spacing: 1px;
-    margin-top: 8px;
-    box-shadow: 0 8px 20px var(--primary-glow);
-    transition: transform 0.1s;
+    margin-top: 6px;
+    box-shadow: 0 6px 18px var(--primary-glow);
   }
   .btn-play:active { transform: scale(0.97); }
 
   /* =========================================================
-     HUD SUPERIOR & FEED
+     HUD SUPERIOR COMPACTO (LIBERA O CÉU EM PAISAGEM)
      ========================================================= */
   #hud {
     display: none;
@@ -178,134 +205,144 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding: max(10px, env(safe-area-inset-top)) 12px 8px 12px;
+    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
     gap: 8px;
   }
 
   .panel {
     background: var(--bg-dark);
     color: #fff;
-    padding: 9px 12px;
-    border-radius: 14px;
+    padding: 7px 11px;
+    border-radius: 12px;
     backdrop-filter: blur(8px);
-    font-size: 12px;
+    font-size: 11px;
     border: 1px solid var(--glass-border);
     pointer-events: auto;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
   }
 
   .panel h3 {
-    font-size: 10px;
+    font-size: 9px;
     text-transform: uppercase;
     color: #94a3b8;
-    margin-bottom: 4px;
-    letter-spacing: 0.6px;
+    margin-bottom: 3px;
+    letter-spacing: 0.5px;
   }
 
   .score-row {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 2px;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 11px;
   }
   .score-row.me { color: var(--accent); }
 
-  .status-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: 800;
-    background: #22c55e;
-    color: #052e16;
-    margin-bottom: 4px;
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
   }
 
+  .status-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 900;
+    background: #22c55e;
+    color: #052e16;
+  }
+
+  .shield-badge {
+    display: none;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 900;
+    background: #38bdf8;
+    color: #082f49;
+    animation: pulseShield 0.8s infinite alternate;
+  }
+  @keyframes pulseShield { from { opacity: 0.75; } to { opacity: 1; } }
+
   .bar-wrap {
-    width: 130px;
-    height: 9px;
+    width: 125px;
+    height: 8px;
     background: rgba(255,255,255,0.2);
     border-radius: 5px;
     overflow: hidden;
-    margin-top: 3px;
+    margin-top: 2px;
   }
   #tension-bar { width: 0%; height: 100%; background: #22c55e; transition: width 0.08s, background 0.15s; }
   #line-bar { width: 93%; height: 100%; background: #22c55e; transition: width 0.08s, background 0.15s; }
 
   .hud-actions {
     display: flex;
-    gap: 6px;
-    margin-top: 7px;
+    gap: 5px;
+    margin-top: 5px;
   }
 
   .btn-wpp {
-    flex: 1;
-    padding: 7px 10px;
+    padding: 5px 9px;
     background: #25D366;
     color: #052e16;
     border: none;
-    border-radius: 9px;
+    border-radius: 8px;
     font-weight: 900;
-    font-size: 11px;
+    font-size: 10px;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
   }
-  .btn-wpp:active { transform: scale(0.95); }
-
-  .btn-copy {
-    padding: 7px 9px;
+  .btn-copy, .btn-fs {
+    padding: 5px 8px;
     background: rgba(255,255,255,0.16);
     color: #fff;
     border: 1px solid rgba(255,255,255,0.25);
-    border-radius: 9px;
+    border-radius: 8px;
     font-weight: 800;
-    font-size: 11px;
+    font-size: 10px;
     cursor: pointer;
   }
-  .btn-copy:active { transform: scale(0.95); }
 
   #kill-feed {
     position: fixed;
-    top: 104px;
+    top: 12px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     align-items: center;
-    width: 92%;
     pointer-events: none;
+    z-index: 15;
   }
 
   .feed-item {
     background: rgba(15, 23, 42, 0.88);
     color: #fff;
-    padding: 5px 14px;
+    padding: 4px 12px;
     border-radius: 20px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     border: 1px solid rgba(255,255,255,0.2);
-    animation: fadeOut 3.2s forwards;
+    animation: fadeOut 3s forwards;
   }
   @keyframes fadeOut {
     0% { opacity: 1; transform: translateY(0); }
     80% { opacity: 1; }
-    100% { opacity: 0; transform: translateY(-10px); }
+    100% { opacity: 0; transform: translateY(-8px); }
   }
 
   /* =========================================================
-     CONTROLES GRANDES PARA CELULAR (TOUCH)
+     CONTROLES OTIMIZADOS PARA CELULAR DE LADO (LANDSCAPE)
      ========================================================= */
   #controls {
     position: fixed;
-    bottom: max(14px, env(safe-area-inset-bottom));
-    left: 14px;
-    right: 14px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(14px, env(safe-area-inset-left));
+    right: max(14px, env(safe-area-inset-right));
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -315,28 +352,28 @@
   .left-hud {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     pointer-events: auto;
   }
 
   .joystick-pad {
     display: grid;
-    grid-template-columns: repeat(3, 62px);
-    grid-template-rows: repeat(2, 62px);
-    gap: 8px;
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(2, 56px);
+    gap: 6px;
   }
 
   .dir-btn {
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.84);
     border: 3px solid #334155;
     border-radius: 50%;
     color: #0f172a;
     font-weight: 900;
-    font-size: 24px;
+    font-size: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     cursor: pointer;
   }
   .dir-btn:active, .dir-btn.pressed {
@@ -348,40 +385,40 @@
   .line-meter-box {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     background: var(--bg-dark);
-    padding: 6px 10px;
-    border-radius: 10px;
+    padding: 5px 9px;
+    border-radius: 9px;
     border: 1px solid var(--glass-border);
   }
   #line-pct-text {
     color: #fff;
     font-weight: 900;
-    font-size: 14px;
-    min-width: 38px;
+    font-size: 13px;
+    min-width: 35px;
   }
 
   .right-cluster {
     display: flex;
     align-items: flex-end;
-    gap: 12px;
+    gap: 10px;
     pointer-events: auto;
   }
 
   .round-grid {
     display: grid;
-    grid-template-columns: 54px 68px 82px;
-    grid-template-rows: 74px 74px;
-    gap: 10px;
+    grid-template-columns: 48px 60px 74px;
+    grid-template-rows: 64px 64px;
+    gap: 8px;
     align-items: center;
     justify-items: center;
   }
 
   .game-circle-btn {
     border-radius: 50%;
-    background: rgba(248, 250, 252, 0.92);
-    border: 3.5px solid #334155;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.34), inset 0 2px 5px rgba(255,255,255,0.95);
+    background: rgba(248, 250, 252, 0.88);
+    border: 3px solid #334155;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.32), inset 0 2px 4px rgba(255,255,255,0.95);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -400,14 +437,14 @@
     stroke: #1e293b;
   }
 
-  .btn-sm { width: 52px; height: 52px; }
-  .btn-md { width: 66px; height: 66px; }
-  .btn-lg { width: 82px; height: 82px; border-width: 4px; }
+  .btn-sm { width: 46px; height: 46px; }
+  .btn-md { width: 58px; height: 58px; }
+  .btn-lg { width: 72px; height: 72px; border-width: 3.5px; }
 
   .btn-label-tip {
     position: absolute;
-    bottom: -15px;
-    font-size: 10px;
+    bottom: -14px;
+    font-size: 9px;
     font-weight: 900;
     color: #fff;
     text-shadow: 0 1px 3px #000;
@@ -418,19 +455,19 @@
   .arrow-col {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 10px;
   }
 
   .big-chevron-btn {
-    width: 74px;
-    height: 70px;
-    background: rgba(248, 250, 252, 0.92);
-    border: 3.5px solid #334155;
-    border-radius: 16px;
+    width: 66px;
+    height: 62px;
+    background: rgba(248, 250, 252, 0.9);
+    border: 3px solid #334155;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.34);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.32);
     cursor: pointer;
     position: relative;
   }
@@ -440,33 +477,13 @@
     border-color: #ea580c;
   }
   .big-chevron-btn svg {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     fill: none;
     stroke: #1e293b;
     stroke-width: 5.5;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  @media (max-width: 520px) {
-    .joystick-pad {
-      grid-template-columns: repeat(3, 52px);
-      grid-template-rows: repeat(2, 52px);
-      gap: 5px;
-    }
-    .dir-btn { font-size: 20px; }
-    .round-grid {
-      grid-template-columns: 46px 58px 70px;
-      grid-template-rows: 64px 64px;
-      gap: 6px;
-    }
-    .btn-sm { width: 45px; height: 45px; }
-    .btn-md { width: 56px; height: 56px; }
-    .btn-lg { width: 70px; height: 70px; }
-    .big-chevron-btn { width: 62px; height: 60px; }
-    .right-cluster { gap: 8px; }
-    .bar-wrap { width: 100px; }
   }
 
   #cut-overlay {
@@ -483,33 +500,40 @@
   }
   .cut-box {
     background: #fff;
-    padding: 26px 28px;
+    padding: 22px 26px;
     border-radius: 20px;
     text-align: center;
     width: 100%;
     max-width: 340px;
     box-shadow: 0 20px 40px rgba(0,0,0,0.45);
   }
-  .cut-box h2 { color: #dc2626; font-size: 22px; margin-bottom: 8px; }
-  .cut-box p { color: #475569; font-size: 14px; margin-bottom: 18px; }
+  .cut-box h2 { color: #dc2626; font-size: 21px; margin-bottom: 6px; }
+  .cut-box p { color: #475569; font-size: 13px; margin-bottom: 16px; }
 </style>
 </head>
 <body>
+
+<div id="rotate-banner">📱 Vire o celular de lado para jogar com tela ampla!</div>
 
 <!-- Tela Inicial -->
 <div id="login-screen">
   <div class="card">
     <div class="card-header">
-      <h1>🪁 Pipa Combate Online</h1>
-      <p>Arena multiplayer ao vivo • Sem bots • Convide via WhatsApp</p>
+      <h1>🪁 Pipa Combate 67 • Online</h1>
+      <p>Arena ampla • Zona Segura no Respawn • Jogue com o celular de lado</p>
     </div>
 
-    <div class="form-group">
-      <label for="nickname">Seu Apelido (Piloto)</label>
-      <input type="text" id="nickname" placeholder="Ex: MestreDoRelogio" maxlength="16">
-    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="nickname">Seu Apelido (Piloto)</label>
+        <input type="text" id="nickname" placeholder="Ex: TropaDo67" maxlength="16">
+      </div>
 
-    <div class="row">
+      <div class="form-group">
+        <label for="room-code">Código da Sala</label>
+        <input type="text" id="room-code" value="ARENA-67" maxlength="15">
+      </div>
+
       <div class="form-group">
         <label for="kite-model">Modelo da Pipa</label>
         <select id="kite-model">
@@ -518,6 +542,7 @@
           <option value="peixinho">Peixinho (Ágil no Giro)</option>
         </select>
       </div>
+
       <div class="form-group">
         <label for="line-type">Tipo de Linha</label>
         <select id="line-type">
@@ -541,12 +566,7 @@
       </div>
     </div>
 
-    <div class="form-group">
-      <label for="room-code">Código da Sala</label>
-      <input type="text" id="room-code" value="ARENA-BR-01" maxlength="15">
-    </div>
-
-    <button class="btn-play" id="btn-start">Subir Pipa Agora</button>
+    <button class="btn-play" id="btn-start">Subir Pipa Agora (Tela Cheia)</button>
   </div>
 </div>
 
@@ -554,25 +574,29 @@
 <div id="hud">
   <div class="top-bar">
     <div class="panel">
-      <div class="status-badge" id="net-status">● CONECTANDO...</div>
-      <div id="hud-player-info" style="font-weight:800; margin-bottom:3px;"></div>
-      <div style="font-size:10px; color:#cbd5e1;">Tensão de Relo:</div>
+      <div class="status-row">
+        <span class="status-badge" id="net-status">● CONECTANDO...</span>
+        <span class="shield-badge" id="shield-status">🛡️ ZONA SEGURA: 5s</span>
+      </div>
+      <div id="hud-player-info" style="font-weight:800; margin-bottom:2px;"></div>
+      <div style="font-size:9px; color:#cbd5e1;">Tensão de Relo:</div>
       <div class="bar-wrap"><div id="tension-bar"></div></div>
       <div class="hud-actions">
         <button class="btn-wpp" id="btn-share-wpp">📲 WhatsApp</button>
-        <button class="btn-copy" id="btn-copy-link" title="Copiar link da sala">🔗 Copiar</button>
+        <button class="btn-copy" id="btn-copy-link" title="Copiar link">🔗</button>
+        <button class="btn-fs" id="btn-fullscreen" title="Tela Cheia / Deitar">⛶</button>
       </div>
     </div>
 
     <div class="panel">
-      <h3>🏆 Jogadores na Sala</h3>
+      <h3>🏆 Ranking • Arena 67</h3>
       <div id="scoreboard"></div>
     </div>
   </div>
 
   <div id="kill-feed"></div>
 
-  <!-- Controles Inferiores Ampliados -->
+  <!-- Controles Inferiores -->
   <div id="controls">
     <div class="left-hud">
       <div class="joystick-pad">
@@ -585,7 +609,7 @@
       </div>
       <div class="line-meter-box">
         <span id="line-pct-text">93%</span>
-        <div class="bar-wrap" style="width:95px; margin-top:0;"><div id="line-bar"></div></div>
+        <div class="bar-wrap" style="width:90px; margin-top:0;"><div id="line-bar"></div></div>
       </div>
     </div>
 
@@ -657,7 +681,7 @@
   <div class="cut-box">
     <h2>✂️ VOCÊ FOI CORTADO!</h2>
     <p id="cut-message">Sua linha não resistiu ao relo.</p>
-    <button class="btn-play" id="btn-respawn">Subir Nova Pipa</button>
+    <button class="btn-play" id="btn-respawn">Subir Nova Pipa (Zona Segura)</button>
   </div>
 </div>
 
@@ -670,12 +694,21 @@
   let W = canvas.width = window.innerWidth;
   let H = canvas.height = window.innerHeight;
 
+  // Mundo amplo (mais espaço para voar, fugir e dar relo em tela panorâmica)
+  const WORLD_W = 2400;
+  const WORLD_H = 1250;
+
+  // Zona Segura de Respawn (Laje VIP 67 no centro-esquerda do mapa)
+  const SAFE_ZONE = {
+    x: 240,
+    y: 420,
+    w: 380,
+    h: 340
+  };
+
   window.addEventListener('resize', () => {
     W = canvas.width = window.innerWidth;
     H = canvas.height = window.innerHeight;
-    if (players[myId]) {
-      players[myId].anchorY = H - 28;
-    }
   });
 
   // Preenche código da sala automaticamente se vier pelo link (?sala=XXXX)
@@ -777,6 +810,25 @@
     }
   };
 
+  // --- Tela Cheia e Orientação Paisagem (Celular de Lado) ---
+  async function requestLandscapeFullscreen() {
+    try {
+      const el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) {
+        await el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  document.getElementById('btn-fullscreen').addEventListener('click', () => {
+    requestLandscapeFullscreen();
+  });
+
   // --- Seleção de Cor ---
   let selectedColor = '#ef4444';
   document.querySelectorAll('.color-dot').forEach(dot => {
@@ -793,31 +845,43 @@
   // --- Física Equilibrada ---
   const LINE_POWER = { pura: 1.0, cerol: 1.35, chilena: 1.7 };
   const MODEL_STATS = {
-    pipa: { speed: 0.72, turn: 0.11, tail: 14 },
-    raia: { speed: 0.88, turn: 0.15, tail: 0 },
-    peixinho: { speed: 0.80, turn: 0.13, tail: 8 }
+    pipa: { speed: 0.78, turn: 0.12, tail: 14 },
+    raia: { speed: 0.94, turn: 0.16, tail: 0 },
+    peixinho: { speed: 0.86, turn: 0.14, tail: 8 }
   };
 
   let myId = 'player_' + Math.random().toString(36).substr(2, 9);
-  let roomName = 'ARENA-BR-01';
+  let roomName = 'ARENA-67';
   let mqttClient = null;
   let mqttConnected = false;
   let lastNetSend = 0;
   let gameRunning = false;
   let cameraZoom = 1.0;
-  let cameraFollow = false;
+  let camX = SAFE_ZONE.x + SAFE_ZONE.w / 2;
+  let camY = SAFE_ZONE.y + SAFE_ZONE.h / 2;
   let windGust = 0.035;
   let screenShake = 0;
 
   const players = {};
   const floatingKites = [];
   const sparks = [];
-  const clouds = Array.from({ length: 6 }, () => ({
-    x: Math.random() * W,
-    y: Math.random() * (H * 0.52),
-    s: 0.6 + Math.random() * 0.8,
-    v: 0.16 + Math.random() * 0.22
+
+  // Nuvens espalhadas pelo céu amplo
+  const clouds = Array.from({ length: 14 }, (_, idx) => ({
+    x: (idx * 190) % WORLD_W,
+    y: 120 + (idx % 5) * 140,
+    s: 0.7 + (idx % 3) * 0.35,
+    v: 0.18 + (idx % 4) * 0.06,
+    has67: idx % 2 === 0
   }));
+
+  // Balões e pipas decorativas "67" / "SESSENTA E SETE" no fundo do céu
+  const skyBanners67 = [
+    { x: 430, y: 240, text: '67 • ZONA SEGURA', sub: 'SESSENTA E SETE', hand: true },
+    { x: 1050, y: 320, text: '67', sub: 'TROPA DO SESSENTA E SETE', hand: true },
+    { x: 1680, y: 260, text: 'SESSENTA E SETE • 67', sub: 'ARENA LIVRE', hand: true },
+    { x: 2120, y: 380, text: '67', sub: 'RELO & DEBIQUE', hand: true }
+  ];
 
   const keys = {};
   window.addEventListener('keydown', e => {
@@ -857,11 +921,11 @@
     if (!me || !me.alive) return;
     AudioSys.playDebique();
     me.debiqueTimer = 14;
-    const thrustX = Math.sin(me.angle) * 4.2;
-    const thrustY = -Math.cos(me.angle) * 4.2;
+    const thrustX = Math.sin(me.angle) * 4.5;
+    const thrustY = -Math.cos(me.angle) * 4.5;
     me.vx += thrustX;
     me.vy += thrustY;
-    me.linePct = Math.max(10, me.linePct - 1.0);
+    me.linePct = Math.max(10, me.linePct - 0.9);
   }
 
   bindHoldButton(
@@ -894,21 +958,22 @@
     () => {
       const me = players[myId];
       if (!me) return;
-      if (me.anchorX > W - 80) runDir = -1;
-      if (me.anchorX < 80) runDir = 1;
+      if (me.anchorX > WORLD_W - 140) runDir = -1;
+      if (me.anchorX < 140) runDir = 1;
       keys['RunBase'] = true;
     },
     () => { keys['RunBase'] = false; }
   );
 
   document.getElementById('btn-focus').addEventListener('click', () => {
-    cameraZoom = cameraZoom === 1.0 ? 1.28 : 1.0;
-    addFeed(cameraZoom > 1 ? '👁️ Zoom Ativado' : '👁️ Visão Normal');
+    cameraZoom = cameraZoom === 1.0 ? 0.78 : (cameraZoom === 0.78 ? 1.25 : 1.0);
+    const label = cameraZoom < 1 ? '👁️ Visão Ampla (Mapa)' : (cameraZoom > 1 ? '👁️ Zoom de Relo' : '👁️ Visão Padrão');
+    addFeed(label);
   });
 
   document.getElementById('btn-cam').addEventListener('click', () => {
-    cameraFollow = !cameraFollow;
-    addFeed(cameraFollow ? '🎥 Câmera Seguindo Pipa' : '🎥 Câmera Fixa');
+    cameraZoom = cameraZoom === 0.75 ? 1.0 : 0.75;
+    addFeed(cameraZoom < 1 ? '🎥 Câmera Panorâmica 67' : '🎥 Câmera Aproximada');
   });
 
   function getInviteUrl() {
@@ -918,7 +983,7 @@
 
   document.getElementById('btn-share-wpp').addEventListener('click', () => {
     const inviteUrl = getInviteUrl();
-    const text = `🪁 Bora tirar um relo no Pipa Combate Online! Entra na minha sala (${roomName}): ${inviteUrl}`;
+    const text = `🪁 Bora tirar um relo no Pipa Combate 67! Vira o celular de lado e entra na sala (${roomName}): ${inviteUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   });
 
@@ -932,16 +997,17 @@
     }
   });
 
+  // Nasce sempre dentro da Zona Segura com escudo de proteção de 6 segundos
   function createKiteEntity(id, name, model, color, lineType) {
-    const anchorX = W * (0.2 + Math.random() * 0.6);
-    const x = anchorX + (Math.random() - 0.5) * 80;
-    const y = H * (0.24 + Math.random() * 0.25);
+    const spawnX = SAFE_ZONE.x + 80 + Math.random() * (SAFE_ZONE.w - 160);
+    const spawnY = SAFE_ZONE.y + 80 + Math.random() * (SAFE_ZONE.h - 160);
+    const anchorX = spawnX;
     const stats = MODEL_STATS[model] || MODEL_STATS.pipa;
-    const tail = Array.from({ length: stats.tail }, (_, i) => ({ x, y: y + i * 8 }));
+    const tail = Array.from({ length: stats.tail }, (_, i) => ({ x: spawnX, y: spawnY + i * 8 }));
     return {
       id, name, model, color, lineType,
-      x, y, vx: 0, vy: 0,
-      anchorX, anchorY: H - 28,
+      x: spawnX, y: spawnY, vx: 0, vy: 0,
+      anchorX, anchorY: WORLD_H - 45,
       angle: 0,
       spinVel: 0,
       debiqueTimer: 0,
@@ -952,9 +1018,21 @@
       alive: true,
       kills: 0,
       tension: 0,
+      safeUntil: Date.now() + 6000, // 6 segundos de proteção ao voltar na morra
       tail,
       lastSeen: Date.now()
     };
+  }
+
+  function isKiteProtected(k) {
+    const inSafeBox = (
+      k.x >= SAFE_ZONE.x &&
+      k.x <= SAFE_ZONE.x + SAFE_ZONE.w &&
+      k.y >= SAFE_ZONE.y &&
+      k.y <= SAFE_ZONE.y + SAFE_ZONE.h
+    );
+    const hasSpawnShield = Date.now() < (k.safeUntil || 0);
+    return inSafeBox || hasSpawnShield;
   }
 
   function addFeed(msg) {
@@ -963,7 +1041,7 @@
     div.className = 'feed-item';
     div.textContent = msg;
     feed.appendChild(div);
-    setTimeout(() => div.remove(), 3200);
+    setTimeout(() => div.remove(), 3000);
   }
 
   function spawnFloatingKite(k) {
@@ -986,13 +1064,13 @@
   }
 
   // =========================================================
-  // REDE MULTIPLAYER GLOBAL VIA MQTT WEBSOCKET
+  // REDE MULTIPLAYER VIA MQTT WEBSOCKET
   // =========================================================
   function initNetwork(room) {
-    const topic = `pipacombate/brasil/sala/${room}`;
+    const topic = `pipacombate67/brasil/sala/${room}`;
     if (typeof mqtt !== 'undefined') {
       mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-        clientId: 'pipa_' + myId,
+        clientId: 'pipa67_' + myId,
         clean: true,
         reconnectPeriod: 2000
       });
@@ -1018,7 +1096,7 @@
 
   function broadcastNet(payload) {
     if (mqttClient && mqttConnected) {
-      const topic = `pipacombate/brasil/sala/${roomName}`;
+      const topic = `pipacombate67/brasil/sala/${roomName}`;
       mqttClient.publish(topic, JSON.stringify(payload), { qos: 0 });
     }
   }
@@ -1027,29 +1105,17 @@
     if (!data || data.sender === myId) return;
     if (data.type === 'state') {
       const remote = data.player;
-      const rx = (remote.normX !== undefined) ? remote.normX * W : remote.x;
-      const ry = (remote.normY !== undefined) ? remote.normY * H : remote.y;
-      const rAnchorX = (remote.normAnchorX !== undefined) ? remote.normAnchorX * W : remote.anchorX;
-
       if (!players[remote.id]) {
         const stats = MODEL_STATS[remote.model] || MODEL_STATS.pipa;
-        const tail = Array.from({ length: stats.tail }, (_, i) => ({ x: rx, y: ry + i * 8 }));
+        const tail = Array.from({ length: stats.tail }, (_, i) => ({ x: remote.x, y: remote.y + i * 8 }));
         players[remote.id] = {
           ...remote,
-          x: rx,
-          y: ry,
-          anchorX: rAnchorX,
-          anchorY: H - 28,
+          anchorY: WORLD_H - 45,
           tail
         };
         addFeed(`🪁 ${remote.name} entrou na sala!`);
       } else {
-        Object.assign(players[remote.id], remote, {
-          x: rx,
-          y: ry,
-          anchorX: rAnchorX,
-          anchorY: H - 28
-        });
+        Object.assign(players[remote.id], remote, { anchorY: WORLD_H - 45 });
       }
       players[remote.id].lastSeen = Date.now();
     } else if (data.type === 'cut') {
@@ -1067,29 +1133,34 @@
     screenShake = 12;
     AudioSys.playCut();
     spawnFloatingKite(me);
-    document.getElementById('cut-message').textContent = `Você tomou um relo de ${killerName}!`;
+    document.getElementById('cut-message').textContent = `Você tomou um relo de ${killerName}! Volte na Zona Segura 67.`;
     document.getElementById('cut-overlay').style.display = 'flex';
   }
 
   // --- Iniciar Partida ---
   document.getElementById('btn-start').addEventListener('click', () => {
     AudioSys.init();
-    const nick = document.getElementById('nickname').value.trim() || ('Piloto' + Math.floor(Math.random() * 900 + 100));
+    requestLandscapeFullscreen();
+
+    const nick = document.getElementById('nickname').value.trim() || ('Piloto67_' + Math.floor(Math.random() * 90 + 10));
     localStorage.setItem('pipa_nick', nick);
     const model = document.getElementById('kite-model').value;
     const lineType = document.getElementById('line-type').value;
-    roomName = document.getElementById('room-code').value.trim().toUpperCase() || 'ARENA-BR-01';
+    roomName = document.getElementById('room-code').value.trim().toUpperCase() || 'ARENA-67';
 
     const newUrl = `${window.location.pathname}?sala=${encodeURIComponent(roomName)}`;
     window.history.replaceState({}, '', newUrl);
 
     players[myId] = createKiteEntity(myId, nick, model, selectedColor, lineType);
+    camX = players[myId].x;
+    camY = players[myId].y;
     initNetwork(roomName);
 
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('hud').style.display = 'block';
     document.getElementById('hud-player-info').textContent = `${nick} • Sala: ${roomName}`;
     gameRunning = true;
+    addFeed('🛡️ Você subiu na Zona Segura 67!');
   });
 
   document.getElementById('btn-respawn').addEventListener('click', () => {
@@ -1097,7 +1168,10 @@
     const fresh = createKiteEntity(myId, old.name, old.model, old.color, old.lineType);
     fresh.kills = old.kills;
     players[myId] = fresh;
+    camX = fresh.x;
+    camY = fresh.y;
     document.getElementById('cut-overlay').style.display = 'none';
+    addFeed('🛡️ Pipa na Zona Segura! Saia da área azul para combater.');
   });
 
   function getLineIntersection(p1, p2, p3, p4) {
@@ -1115,12 +1189,12 @@
   function update() {
     if (!gameRunning) return;
 
-    windGust = Math.sin(Date.now() * 0.0008) * 0.05 + 0.025;
+    windGust = Math.sin(Date.now() * 0.0008) * 0.045 + 0.025;
     if (screenShake > 0) screenShake *= 0.85;
 
     clouds.forEach(c => {
       c.x += c.v + windGust * 0.8;
-      if (c.x > W + 120) c.x = -120;
+      if (c.x > WORLD_W + 150) c.x = -150;
     });
 
     for (let i = floatingKites.length - 1; i >= 0; i--) {
@@ -1129,7 +1203,7 @@
       fk.y += fk.vy;
       fk.angle += fk.spin;
       fk.alpha -= 0.003;
-      if (fk.alpha <= 0 || fk.y > H + 50) floatingKites.splice(i, 1);
+      if (fk.alpha <= 0 || fk.y > WORLD_H + 50) floatingKites.splice(i, 1);
     }
 
     for (let i = sparks.length - 1; i >= 0; i--) {
@@ -1152,7 +1226,7 @@
     const me = players[myId];
     if (me && me.alive) {
       const stats = MODEL_STATS[me.model];
-      const accel = 0.42 * stats.speed;
+      const accel = 0.48 * stats.speed;
 
       me.pulling = !!(keys['Space'] || keys['KeyP'] || me.debiqueTimer > 0);
       me.releasing = !!(keys['ShiftLeft'] || keys['ShiftRight']);
@@ -1166,27 +1240,30 @@
       if (keys['ArrowDown'] || keys['KeyS']) me.vy += accel;
 
       if (keys['RunBase']) {
-        me.anchorX = Math.max(40, Math.min(W - 40, me.anchorX + runDir * 2.5));
+        me.anchorX = Math.max(80, Math.min(WORLD_W - 80, me.anchorX + runDir * 3.5));
+      } else {
+        // Pipeiro acompanha suavemente a pipa no chão para manter ângulo natural no mapa amplo
+        me.anchorX += (me.x - me.anchorX) * 0.025;
       }
 
       if (keys['KeyP']) {
-        me.vy -= 0.28;
+        me.vy -= 0.30;
         me.linePct = Math.min(100, me.linePct + 0.14);
       }
 
       if (me.releasing) {
-        me.vy += 0.22;
+        me.vy += 0.24;
         me.vx += windGust * 1.4;
         me.linePct = Math.max(5, me.linePct - 0.16);
       }
 
       if (me.spinning) {
         const dir = keys['KeyQ'] ? -1 : 1;
-        me.spinVel += dir * 0.036;
-        me.spinVel = Math.max(-0.22, Math.min(0.22, me.spinVel));
+        me.spinVel += dir * 0.038;
+        me.spinVel = Math.max(-0.23, Math.min(0.23, me.spinVel));
         me.angle += me.spinVel;
-        me.vx += Math.sin(me.angle) * 0.34;
-        me.vy -= Math.cos(me.angle) * 0.28;
+        me.vx += Math.sin(me.angle) * 0.38;
+        me.vy -= Math.cos(me.angle) * 0.32;
         AudioSys.playRelogio(Math.abs(me.spinVel) * 3);
       } else {
         me.spinVel *= 0.82;
@@ -1202,17 +1279,32 @@
       me.x += me.vx;
       me.y += me.vy;
 
-      me.x = Math.max(30, Math.min(W - 30, me.x));
-      me.y = Math.max(40, Math.min(H - 165, me.y));
+      // Limites amplos do mundo
+      me.x = Math.max(60, Math.min(WORLD_W - 60, me.x));
+      me.y = Math.max(60, Math.min(WORLD_H - 130, me.y));
+
+      // Câmera suave seguindo a pipa no céu amplo
+      camX += (me.x - camX) * 0.1;
+      camY += (me.y - camY) * 0.1;
 
       const pctInt = Math.round(me.linePct);
       document.getElementById('line-pct-text').textContent = pctInt + '%';
       const lBar = document.getElementById('line-bar');
       lBar.style.width = pctInt + '%';
       lBar.style.background = pctInt < 25 ? '#ef4444' : (pctInt < 50 ? '#f59e0b' : '#22c55e');
+
+      // Indicador visual da Zona Segura
+      const shieldEl = document.getElementById('shield-status');
+      if (isKiteProtected(me)) {
+        const rem = Math.max(0, Math.ceil((me.safeUntil - Date.now()) / 1000));
+        shieldEl.style.display = 'inline-block';
+        shieldEl.textContent = rem > 0 ? `🛡️ ZONA SEGURA (${rem}s)` : '🛡️ ZONA SEGURA 67';
+      } else {
+        shieldEl.style.display = 'none';
+      }
     }
 
-    // Combate entre jogadores reais conectados
+    // Combate (ignora quem está dentro da Zona Segura ou com escudo de respawn)
     const allHumans = Object.values(players).filter(k => k.alive);
     let myInContact = false;
 
@@ -1220,6 +1312,9 @@
       for (let j = i + 1; j < allHumans.length; j++) {
         const a = allHumans[i];
         const b = allHumans[j];
+
+        // Se qualquer um dos dois estiver na Zona Segura, não há corte
+        if (isKiteProtected(a) || isKiteProtected(b)) continue;
 
         const hit = getLineIntersection(
           { x: a.anchorX, y: a.anchorY }, { x: a.x, y: a.y },
@@ -1298,15 +1393,16 @@
             model: me.model,
             color: me.color,
             lineType: me.lineType,
-            normX: me.x / W,
-            normY: me.y / H,
-            normAnchorX: me.anchorX / W,
+            x: me.x,
+            y: me.y,
+            anchorX: me.anchorX,
             angle: me.angle,
             pulling: me.pulling,
             releasing: me.releasing,
             spinning: me.spinning,
             alive: me.alive,
-            kills: me.kills
+            kills: me.kills,
+            safeUntil: me.safeUntil
           }
         });
       }
@@ -1321,7 +1417,7 @@
       statusEl.style.background = '#22c55e';
       statusEl.textContent = totalConnected === 1
         ? '● 1 ONLINE (CONVIDE NO WPP)'
-        : `● ${totalConnected} JOGADORES ONLINE`;
+        : `● ${totalConnected} ONLINE`;
     }
 
     updateScoreboard(Object.values(players));
@@ -1346,7 +1442,7 @@
 
   function updateScoreboard(allPlayers) {
     const sb = document.getElementById('scoreboard');
-    const sorted = [...allPlayers].sort((a, b) => b.kills - a.kills).slice(0, 6);
+    const sorted = [...allPlayers].sort((a, b) => b.kills - a.kills).slice(0, 5);
     sb.innerHTML = sorted.map(p => `
       <div class="score-row ${p.id === myId ? 'me' : ''}">
         <span>${p.name}</span>
@@ -1355,30 +1451,185 @@
     `).join('');
   }
 
-  // --- Renderização ---
+  // =========================================================
+  // DESENHO DO ÍCONE DA MÃO DO "67" (GESTO DE BALANÇAR AS MÃOS)
+  // =========================================================
+  function drawHand67Icon(x, y, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    const sway = Math.sin(Date.now() * 0.006) * 5;
+
+    // Mão Esquerda (6)
+    ctx.save();
+    ctx.translate(-22, -sway);
+    ctx.rotate(-0.18);
+    drawSinglePalm('#fde047', '#0f172a');
+    ctx.restore();
+
+    // Mão Direita (7)
+    ctx.save();
+    ctx.translate(22, sway);
+    ctx.rotate(0.18);
+    drawSinglePalm('#fb923c', '#0f172a');
+    ctx.restore();
+
+    // Setas de movimento alternado (sobe/desce do gesto 67)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-38, -8); ctx.lineTo(-38, 8);
+    ctx.moveTo(-42, -4); ctx.lineTo(-38, -8); ctx.lineTo(-34, -4);
+    ctx.moveTo(38, 8); ctx.lineTo(38, -8);
+    ctx.moveTo(34, 4); ctx.lineTo(38, 8); ctx.lineTo(42, 4);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawSinglePalm(fillColor, strokeColor) {
+    ctx.fillStyle = fillColor;
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2;
+
+    // Palma aberta voltada para cima
+    ctx.beginPath();
+    ctx.roundRect(-11, -6, 22, 16, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // 4 dedos estendidos
+    for (let f = -8; f <= 7; f += 5) {
+      ctx.beginPath();
+      ctx.roundRect(f, -16, 4, 12, 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Polegar lateral
+    ctx.beginPath();
+    ctx.roundRect(10, -4, 7, 4, 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // =========================================================
+  // RENDERIZAÇÃO DO CENÁRIO AMPLO COM TEMÁTICA "67"
+  // =========================================================
   function drawBackground() {
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#0369a1');
-    grad.addColorStop(0.62, '#38bdf8');
+    const grad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    grad.addColorStop(0, '#0c4a6e');
+    grad.addColorStop(0.45, '#0284c7');
+    grad.addColorStop(0.85, '#38bdf8');
     grad.addColorStop(1, '#bae6fd');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-    clouds.forEach(c => {
+    // Marca d'água gigante "67" no céu central
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.font = '900 260px Segoe UI, sans-serif';
+    ctx.fillText('67', WORLD_W / 2, 540);
+    ctx.font = '900 54px Segoe UI, sans-serif';
+    ctx.fillText('SESSENTA E SETE', WORLD_W / 2, 610);
+    ctx.restore();
+
+    // Placas aéreas e balões "67" + Mão do 67 espalhados pelo céu
+    skyBanners67.forEach((b, i) => {
+      const floatY = b.y + Math.sin(Date.now() * 0.002 + i) * 10;
+      ctx.save();
+      ctx.translate(b.x, floatY);
+
+      // Faixa / Cartaz no céu
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(c.x, c.y, 28 * c.s, 0, Math.PI * 2);
-      ctx.arc(c.x + 24 * c.s, c.y - 8 * c.s, 34 * c.s, 0, Math.PI * 2);
-      ctx.arc(c.x + 52 * c.s, c.y, 26 * c.s, 0, Math.PI * 2);
+      ctx.roundRect(-115, -34, 230, 68, 16);
       ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 20px Segoe UI, sans-serif';
+      ctx.fillText(b.text, 0, -6);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 11px Segoe UI, sans-serif';
+      ctx.fillText(b.sub, 0, 14);
+
+      if (b.hand) {
+        drawHand67Icon(0, -56, 0.85);
+      }
+      ctx.restore();
     });
 
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(0, H - 30, W, 30);
-    ctx.fillStyle = '#334155';
-    for (let bx = 18; bx < W; bx += 135) {
-      ctx.fillRect(bx, H - 56, 88, 26);
+    // Nuvens com numeral 67
+    clouds.forEach(c => {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 32 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 28 * c.s, c.y - 10 * c.s, 38 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 60 * c.s, c.y, 30 * c.s, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (c.has67) {
+        ctx.fillStyle = 'rgba(3, 105, 161, 0.55)';
+        ctx.font = `900 ${Math.round(16 * c.s)}px Segoe UI, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('67', c.x + 30 * c.s, c.y + 4 * c.s);
+      }
+    });
+
+    // =========================================================
+    // ZONA SEGURA (ÁREA DE RESPAWN PROTEGIDA)
+    // =========================================================
+    ctx.save();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath();
+    ctx.roundRect(SAFE_ZONE.x, SAFE_ZONE.y, SAFE_ZONE.w, SAFE_ZONE.h, 24);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Título e ícone da mão 67 dentro da Zona Segura
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#e0f2fe';
+    ctx.font = '900 16px Segoe UI, sans-serif';
+    ctx.fillText('🛡️ ZONA SEGURA • RESPAWN 67', SAFE_ZONE.x + SAFE_ZONE.w / 2, SAFE_ZONE.y + 28);
+    ctx.font = '700 11px Segoe UI, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillText('Protegido contra cortes • Saia da área para dar relo', SAFE_ZONE.x + SAFE_ZONE.w / 2, SAFE_ZONE.y + 45);
+    drawHand67Icon(SAFE_ZONE.x + SAFE_ZONE.w / 2, SAFE_ZONE.y + SAFE_ZONE.h - 32, 0.8);
+    ctx.restore();
+
+    // Lajes urbanas na base do mapa com pichação/arte "67" e "SESSENTA E SETE"
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, WORLD_H - 45, WORLD_W, 45);
+
+    for (let bx = 30; bx < WORLD_W; bx += 180) {
+      const bh = 38 + (bx % 3) * 14;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(bx, WORLD_H - 45 - bh, 130, bh);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, WORLD_H - 45 - bh, 130, bh);
+
+      // Numeral 67 nos muros/lajes
+      ctx.fillStyle = (bx / 180) % 2 === 0 ? '#fbbf24' : '#38bdf8';
+      ctx.font = '900 16px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText((bx / 180) % 2 === 0 ? '67' : 'SESSENTA E SETE', bx + 65, WORLD_H - 45 - bh / 2 + 5);
     }
+
+    // Bordas do céu
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(10, 10, WORLD_W - 20, WORLD_H - 20);
   }
 
   function drawKiteShape(x, y, angle, color, model, alpha = 1) {
@@ -1419,6 +1670,7 @@
       ctx.fill(); ctx.stroke();
     }
 
+    // Varetas
     ctx.strokeStyle = 'rgba(0,0,0,0.38)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -1426,18 +1678,26 @@
     ctx.moveTo(-22, -6); ctx.lineTo(22, -6);
     ctx.stroke();
 
+    // Estampa "67" discreta no centro da pipa
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '900 9px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('67', 0, 5);
+
     ctx.restore();
   }
 
   function drawKite(k) {
     if (!k.alive) return;
 
+    // Pipeiro na laje
     ctx.fillStyle = k.id === myId ? '#fbbf24' : '#94a3b8';
     ctx.beginPath();
-    ctx.arc(k.anchorX, k.anchorY - 10, 5, 0, Math.PI * 2);
+    ctx.arc(k.anchorX, k.anchorY - 12, 6, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillRect(k.anchorX - 4, k.anchorY - 5, 8, 12);
+    ctx.fillRect(k.anchorX - 5, k.anchorY - 6, 10, 14);
 
+    // Linha
     const midX = (k.anchorX + k.x) / 2 + (k.pulling ? 0 : 18);
     const midY = (k.anchorY + k.y) / 2 + (k.pulling ? 0 : 26);
 
@@ -1448,6 +1708,7 @@
     ctx.lineWidth = k.pulling ? 2.4 : 1.4;
     ctx.stroke();
 
+    // Rabiola
     if (k.tail && k.tail.length > 0) {
       const startX = k.x - Math.sin(k.angle) * 20;
       const startY = k.y + Math.cos(k.angle) * 20;
@@ -1468,6 +1729,18 @@
 
     drawKiteShape(k.x, k.y, k.angle, k.color, k.model, 1);
 
+    // Aura azul se estiver protegido na Zona Segura
+    if (isKiteProtected(k)) {
+      ctx.save();
+      ctx.translate(k.x, k.y);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     if (k.spinning) {
       ctx.save();
       ctx.translate(k.x, k.y);
@@ -1482,9 +1755,50 @@
     ctx.font = 'bold 12px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(0,0,0,0.65)';
-    ctx.fillText(k.name, k.x + 1, k.y - 32);
+    ctx.fillText(k.name, k.x + 1, k.y - 34);
     ctx.fillStyle = k.id === myId ? '#fde047' : '#ffffff';
-    ctx.fillText(k.name, k.x, k.y - 33);
+    ctx.fillText(k.name, k.x, k.y - 35);
+  }
+
+  // Minimapa no canto superior central para localizar outros jogadores no céu amplo
+  function drawMinimap() {
+    const mw = 130;
+    const mh = 68;
+    const mx = (W - mw) / 2;
+    const my = H - mh - 14;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.68)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(mx, my, mw, mh, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Zona segura no minimapa
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.fillRect(
+      mx + (SAFE_ZONE.x / WORLD_W) * mw,
+      my + (SAFE_ZONE.y / WORLD_H) * mh,
+      (SAFE_ZONE.w / WORLD_W) * mw,
+      (SAFE_ZONE.h / WORLD_H) * mh
+    );
+
+    // Pontos dos jogadores
+    Object.values(players).forEach(p => {
+      if (!p.alive) return;
+      ctx.fillStyle = p.id === myId ? '#fde047' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(mx + (p.x / WORLD_W) * mw, my + (p.y / WORLD_H) * mh, p.id === myId ? 3.5 : 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.font = '800 8px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('RADAR 67', mx + mw / 2, my + 10);
+    ctx.restore();
   }
 
   function loop() {
@@ -1495,14 +1809,15 @@
       ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
     }
 
-    const me = players[myId];
-    if (me && me.alive && (cameraZoom !== 1.0 || cameraFollow)) {
-      const focusX = cameraFollow ? me.x : W / 2;
-      const focusY = cameraFollow ? me.y : H / 2;
-      ctx.translate(W / 2, H / 2);
-      ctx.scale(cameraZoom, cameraZoom);
-      ctx.translate(-focusX, -focusY);
-    }
+    // Câmera panorâmica seguindo o jogador pelo mapa amplo
+    const halfW = (W / 2) / cameraZoom;
+    const halfH = (H / 2) / cameraZoom;
+    const clampedCamX = Math.max(halfW, Math.min(WORLD_W - halfW, camX));
+    const clampedCamY = Math.max(halfH, Math.min(WORLD_H - halfH, camY));
+
+    ctx.translate(W / 2, H / 2);
+    ctx.scale(cameraZoom, cameraZoom);
+    ctx.translate(-clampedCamX, -clampedCamY);
 
     drawBackground();
 
@@ -1518,6 +1833,9 @@
     });
 
     ctx.restore();
+
+    if (gameRunning) drawMinimap();
+
     requestAnimationFrame(loop);
   }
 
