@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="screen-orientation" content="landscape">
 <meta name="theme-color" content="#0369a1">
-<title>Pipa Combate 67 • Arena Landscape</title>
+<title>Pipa Combate 67 • Six Seven Arena</title>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
   :root {
@@ -67,7 +67,7 @@
   }
 
   /* =========================================================
-     TELA DE LOGIN / LOBBY COMPACTA (CABE EM PAISAGEM E RETRATO)
+     TELA DE LOGIN / LOBBY
      ========================================================= */
   #login-screen {
     position: fixed;
@@ -191,7 +191,7 @@
   .btn-play:active { transform: scale(0.97); }
 
   /* =========================================================
-     HUD SUPERIOR COMPACTO (LIBERA O CÉU EM PAISAGEM)
+     HUD SUPERIOR COMPACTO
      ========================================================= */
   #hud {
     display: none;
@@ -264,9 +264,9 @@
     font-weight: 900;
     background: #38bdf8;
     color: #082f49;
-    animation: pulseShield 0.8s infinite alternate;
+    animation: pulseShield 0.5s infinite alternate;
   }
-  @keyframes pulseShield { from { opacity: 0.75; } to { opacity: 1; } }
+  @keyframes pulseShield { from { opacity: 0.7; transform: scale(0.98); } to { opacity: 1; transform: scale(1.03); } }
 
   .bar-wrap {
     width: 125px;
@@ -519,19 +519,19 @@
 <div id="login-screen">
   <div class="card">
     <div class="card-header">
-      <h1>🪁 Pipa Combate 67 • Online</h1>
-      <p>Arena ampla • Zona Segura no Respawn • Jogue com o celular de lado</p>
+      <h1>🪁 Pipa Combate 67 • Six Seven</h1>
+      <p>Arena ampla • Escudo de 3s ao voltar • Jogue com o celular de lado</p>
     </div>
 
     <div class="form-grid">
       <div class="form-group">
         <label for="nickname">Seu Apelido (Piloto)</label>
-        <input type="text" id="nickname" placeholder="Ex: TropaDo67" maxlength="16">
+        <input type="text" id="nickname" placeholder="Ex: SixSeven67" maxlength="16">
       </div>
 
       <div class="form-group">
         <label for="room-code">Código da Sala</label>
-        <input type="text" id="room-code" value="ARENA-67" maxlength="15">
+        <input type="text" id="room-code" value="SIX-SEVEN-67" maxlength="15">
       </div>
 
       <div class="form-group">
@@ -576,7 +576,7 @@
     <div class="panel">
       <div class="status-row">
         <span class="status-badge" id="net-status">● CONECTANDO...</span>
-        <span class="shield-badge" id="shield-status">🛡️ ZONA SEGURA: 5s</span>
+        <span class="shield-badge" id="shield-status">🛡️ PROTEÇÃO: 3s</span>
       </div>
       <div id="hud-player-info" style="font-weight:800; margin-bottom:2px;"></div>
       <div style="font-size:9px; color:#cbd5e1;">Tensão de Relo:</div>
@@ -589,7 +589,7 @@
     </div>
 
     <div class="panel">
-      <h3>🏆 Ranking • Arena 67</h3>
+      <h3>🏆 Ranking • Six Seven 67</h3>
       <div id="scoreboard"></div>
     </div>
   </div>
@@ -681,7 +681,7 @@
   <div class="cut-box">
     <h2>✂️ VOCÊ FOI CORTADO!</h2>
     <p id="cut-message">Sua linha não resistiu ao relo.</p>
-    <button class="btn-play" id="btn-respawn">Subir Nova Pipa (Zona Segura)</button>
+    <button class="btn-play" id="btn-respawn">Subir Nova Pipa (3s Protegido)</button>
   </div>
 </div>
 
@@ -694,17 +694,9 @@
   let W = canvas.width = window.innerWidth;
   let H = canvas.height = window.innerHeight;
 
-  // Mundo amplo (mais espaço para voar, fugir e dar relo em tela panorâmica)
+  // Mundo amplo para jogar com o celular de lado
   const WORLD_W = 2400;
   const WORLD_H = 1250;
-
-  // Zona Segura de Respawn (Laje VIP 67 no centro-esquerda do mapa)
-  const SAFE_ZONE = {
-    x: 240,
-    y: 420,
-    w: 380,
-    h: 340
-  };
 
   window.addEventListener('resize', () => {
     W = canvas.width = window.innerWidth;
@@ -851,16 +843,17 @@
   };
 
   let myId = 'player_' + Math.random().toString(36).substr(2, 9);
-  let roomName = 'ARENA-67';
+  let roomName = 'SIX-SEVEN-67';
   let mqttClient = null;
   let mqttConnected = false;
   let lastNetSend = 0;
   let gameRunning = false;
   let cameraZoom = 1.0;
-  let camX = SAFE_ZONE.x + SAFE_ZONE.w / 2;
-  let camY = SAFE_ZONE.y + SAFE_ZONE.h / 2;
+  let camX = WORLD_W / 2;
+  let camY = WORLD_H / 2;
   let windGust = 0.035;
   let screenShake = 0;
+  let hadShieldLastFrame = false;
 
   const players = {};
   const floatingKites = [];
@@ -875,12 +868,12 @@
     has67: idx % 2 === 0
   }));
 
-  // Balões e pipas decorativas "67" / "SESSENTA E SETE" no fundo do céu
+  // Cartazes aéreos "67" e "SIX SEVEN" + Mão do 67 espalhados pelo céu
   const skyBanners67 = [
-    { x: 430, y: 240, text: '67 • ZONA SEGURA', sub: 'SESSENTA E SETE', hand: true },
-    { x: 1050, y: 320, text: '67', sub: 'TROPA DO SESSENTA E SETE', hand: true },
-    { x: 1680, y: 260, text: 'SESSENTA E SETE • 67', sub: 'ARENA LIVRE', hand: true },
-    { x: 2120, y: 380, text: '67', sub: 'RELO & DEBIQUE', hand: true }
+    { x: 420, y: 240, text: '67 • SIX SEVEN', sub: 'ARENA SKY 67', hand: true },
+    { x: 1050, y: 310, text: '67', sub: 'SIX SEVEN SQUAD', hand: true },
+    { x: 1680, y: 250, text: 'SIX SEVEN • 67', sub: 'FREE RELO ZONE', hand: true },
+    { x: 2120, y: 360, text: '67', sub: 'SIX SEVEN', hand: true }
   ];
 
   const keys = {};
@@ -983,7 +976,7 @@
 
   document.getElementById('btn-share-wpp').addEventListener('click', () => {
     const inviteUrl = getInviteUrl();
-    const text = `🪁 Bora tirar um relo no Pipa Combate 67! Vira o celular de lado e entra na sala (${roomName}): ${inviteUrl}`;
+    const text = `🪁 Bora tirar um relo no Pipa Combate 67 (Six Seven)! Vira o celular de lado e entra na sala (${roomName}): ${inviteUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   });
 
@@ -997,10 +990,10 @@
     }
   });
 
-  // Nasce sempre dentro da Zona Segura com escudo de proteção de 6 segundos
+  // Ao entrar ou voltar na morra: nasce em posição livre e recebe 3 segundos exatos de escudo (não corta e não é cortado)
   function createKiteEntity(id, name, model, color, lineType) {
-    const spawnX = SAFE_ZONE.x + 80 + Math.random() * (SAFE_ZONE.w - 160);
-    const spawnY = SAFE_ZONE.y + 80 + Math.random() * (SAFE_ZONE.h - 160);
+    const spawnX = 320 + Math.random() * (WORLD_W - 640);
+    const spawnY = 260 + Math.random() * (WORLD_H - 560);
     const anchorX = spawnX;
     const stats = MODEL_STATS[model] || MODEL_STATS.pipa;
     const tail = Array.from({ length: stats.tail }, (_, i) => ({ x: spawnX, y: spawnY + i * 8 }));
@@ -1018,21 +1011,14 @@
       alive: true,
       kills: 0,
       tension: 0,
-      safeUntil: Date.now() + 6000, // 6 segundos de proteção ao voltar na morra
+      safeUntil: Date.now() + 3000, // 3 segundos de proteção ao entrar/voltar
       tail,
       lastSeen: Date.now()
     };
   }
 
   function isKiteProtected(k) {
-    const inSafeBox = (
-      k.x >= SAFE_ZONE.x &&
-      k.x <= SAFE_ZONE.x + SAFE_ZONE.w &&
-      k.y >= SAFE_ZONE.y &&
-      k.y <= SAFE_ZONE.y + SAFE_ZONE.h
-    );
-    const hasSpawnShield = Date.now() < (k.safeUntil || 0);
-    return inSafeBox || hasSpawnShield;
+    return Date.now() < (k.safeUntil || 0);
   }
 
   function addFeed(msg) {
@@ -1133,7 +1119,7 @@
     screenShake = 12;
     AudioSys.playCut();
     spawnFloatingKite(me);
-    document.getElementById('cut-message').textContent = `Você tomou um relo de ${killerName}! Volte na Zona Segura 67.`;
+    document.getElementById('cut-message').textContent = `Você levou um relo de ${killerName}!`;
     document.getElementById('cut-overlay').style.display = 'flex';
   }
 
@@ -1146,7 +1132,7 @@
     localStorage.setItem('pipa_nick', nick);
     const model = document.getElementById('kite-model').value;
     const lineType = document.getElementById('line-type').value;
-    roomName = document.getElementById('room-code').value.trim().toUpperCase() || 'ARENA-67';
+    roomName = document.getElementById('room-code').value.trim().toUpperCase() || 'SIX-SEVEN-67';
 
     const newUrl = `${window.location.pathname}?sala=${encodeURIComponent(roomName)}`;
     window.history.replaceState({}, '', newUrl);
@@ -1154,13 +1140,14 @@
     players[myId] = createKiteEntity(myId, nick, model, selectedColor, lineType);
     camX = players[myId].x;
     camY = players[myId].y;
+    hadShieldLastFrame = true;
     initNetwork(roomName);
 
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('hud').style.display = 'block';
     document.getElementById('hud-player-info').textContent = `${nick} • Sala: ${roomName}`;
     gameRunning = true;
-    addFeed('🛡️ Você subiu na Zona Segura 67!');
+    addFeed('🛡️ Zona Segura ativa por 3 segundos!');
   });
 
   document.getElementById('btn-respawn').addEventListener('click', () => {
@@ -1170,8 +1157,9 @@
     players[myId] = fresh;
     camX = fresh.x;
     camY = fresh.y;
+    hadShieldLastFrame = true;
     document.getElementById('cut-overlay').style.display = 'none';
-    addFeed('🛡️ Pipa na Zona Segura! Saia da área azul para combater.');
+    addFeed('🛡️ 3 segundos de proteção! Prepare o relo.');
   });
 
   function getLineIntersection(p1, p2, p3, p4) {
@@ -1242,7 +1230,6 @@
       if (keys['RunBase']) {
         me.anchorX = Math.max(80, Math.min(WORLD_W - 80, me.anchorX + runDir * 3.5));
       } else {
-        // Pipeiro acompanha suavemente a pipa no chão para manter ângulo natural no mapa amplo
         me.anchorX += (me.x - me.anchorX) * 0.025;
       }
 
@@ -1279,11 +1266,9 @@
       me.x += me.vx;
       me.y += me.vy;
 
-      // Limites amplos do mundo
       me.x = Math.max(60, Math.min(WORLD_W - 60, me.x));
       me.y = Math.max(60, Math.min(WORLD_H - 130, me.y));
 
-      // Câmera suave seguindo a pipa no céu amplo
       camX += (me.x - camX) * 0.1;
       camY += (me.y - camY) * 0.1;
 
@@ -1293,18 +1278,24 @@
       lBar.style.width = pctInt + '%';
       lBar.style.background = pctInt < 25 ? '#ef4444' : (pctInt < 50 ? '#f59e0b' : '#22c55e');
 
-      // Indicador visual da Zona Segura
+      // Contagem regressiva da proteção de 3 segundos ao entrar/voltar
       const shieldEl = document.getElementById('shield-status');
-      if (isKiteProtected(me)) {
-        const rem = Math.max(0, Math.ceil((me.safeUntil - Date.now()) / 1000));
+      const currentlyProtected = isKiteProtected(me);
+      if (currentlyProtected) {
+        const remMs = Math.max(0, me.safeUntil - Date.now());
+        const remSec = (remMs / 1000).toFixed(1);
         shieldEl.style.display = 'inline-block';
-        shieldEl.textContent = rem > 0 ? `🛡️ ZONA SEGURA (${rem}s)` : '🛡️ ZONA SEGURA 67';
+        shieldEl.textContent = `🛡️ PROTEÇÃO: ${remSec}s`;
       } else {
         shieldEl.style.display = 'none';
+        if (hadShieldLastFrame) {
+          addFeed('⚔️ Proteção encerrada! Relo liberado!');
+        }
       }
+      hadShieldLastFrame = currentlyProtected;
     }
 
-    // Combate (ignora quem está dentro da Zona Segura ou com escudo de respawn)
+    // Combate: durante os 3 segundos de proteção ao voltar, não corta e não é cortado
     const allHumans = Object.values(players).filter(k => k.alive);
     let myInContact = false;
 
@@ -1313,7 +1304,7 @@
         const a = allHumans[i];
         const b = allHumans[j];
 
-        // Se qualquer um dos dois estiver na Zona Segura, não há corte
+        // Se qualquer um dos dois estiver nos 3 segundos de escudo, não há corte nem tensão
         if (isKiteProtected(a) || isKiteProtected(b)) continue;
 
         const hit = getLineIntersection(
@@ -1384,6 +1375,7 @@
       const now = Date.now();
       if (now - lastNetSend > 65) {
         lastNetSend = now;
+        const remainingShield = Math.max(0, (me.safeUntil || 0) - now);
         broadcastNet({
           type: 'state',
           sender: myId,
@@ -1402,7 +1394,7 @@
             spinning: me.spinning,
             alive: me.alive,
             kills: me.kills,
-            safeUntil: me.safeUntil
+            safeUntil: Date.now() + remainingShield
           }
         });
       }
@@ -1493,20 +1485,17 @@
     ctx.strokeStyle = strokeColor;
     ctx.lineWidth = 2;
 
-    // Palma aberta voltada para cima
     ctx.beginPath();
     ctx.roundRect(-11, -6, 22, 16, 6);
     ctx.fill();
     ctx.stroke();
 
-    // 4 dedos estendidos
     for (let f = -8; f <= 7; f += 5) {
       ctx.beginPath();
       ctx.roundRect(f, -16, 4, 12, 2);
       ctx.fill();
       ctx.stroke();
     }
-    // Polegar lateral
     ctx.beginPath();
     ctx.roundRect(10, -4, 7, 4, 2);
     ctx.fill();
@@ -1514,7 +1503,7 @@
   }
 
   // =========================================================
-  // RENDERIZAÇÃO DO CENÁRIO AMPLO COM TEMÁTICA "67"
+  // RENDERIZAÇÃO DO CENÁRIO AMPLO COM TEMÁTICA "67 / SIX SEVEN"
   // =========================================================
   function drawBackground() {
     const grad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
@@ -1525,23 +1514,22 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Marca d'água gigante "67" no céu central
+    // Marca d'água gigante "67" e "SIX SEVEN" no céu central
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
     ctx.font = '900 260px Segoe UI, sans-serif';
     ctx.fillText('67', WORLD_W / 2, 540);
-    ctx.font = '900 54px Segoe UI, sans-serif';
-    ctx.fillText('SESSENTA E SETE', WORLD_W / 2, 610);
+    ctx.font = '900 58px Segoe UI, sans-serif';
+    ctx.fillText('SIX SEVEN', WORLD_W / 2, 615);
     ctx.restore();
 
-    // Placas aéreas e balões "67" + Mão do 67 espalhados pelo céu
+    // Placas aéreas e balões "67" + "SIX SEVEN" + Mão do 67 espalhados pelo céu
     skyBanners67.forEach((b, i) => {
       const floatY = b.y + Math.sin(Date.now() * 0.002 + i) * 10;
       ctx.save();
       ctx.translate(b.x, floatY);
 
-      // Faixa / Cartaz no céu
       ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
       ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
       ctx.lineWidth = 2;
@@ -1582,32 +1570,7 @@
       }
     });
 
-    // =========================================================
-    // ZONA SEGURA (ÁREA DE RESPAWN PROTEGIDA)
-    // =========================================================
-    ctx.save();
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([12, 8]);
-    ctx.beginPath();
-    ctx.roundRect(SAFE_ZONE.x, SAFE_ZONE.y, SAFE_ZONE.w, SAFE_ZONE.h, 24);
-    ctx.fill();
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Título e ícone da mão 67 dentro da Zona Segura
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#e0f2fe';
-    ctx.font = '900 16px Segoe UI, sans-serif';
-    ctx.fillText('🛡️ ZONA SEGURA • RESPAWN 67', SAFE_ZONE.x + SAFE_ZONE.w / 2, SAFE_ZONE.y + 28);
-    ctx.font = '700 11px Segoe UI, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.fillText('Protegido contra cortes • Saia da área para dar relo', SAFE_ZONE.x + SAFE_ZONE.w / 2, SAFE_ZONE.y + 45);
-    drawHand67Icon(SAFE_ZONE.x + SAFE_ZONE.w / 2, SAFE_ZONE.y + SAFE_ZONE.h - 32, 0.8);
-    ctx.restore();
-
-    // Lajes urbanas na base do mapa com pichação/arte "67" e "SESSENTA E SETE"
+    // Lajes urbanas na base do mapa com arte "67" e "SIX SEVEN"
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, WORLD_H - 45, WORLD_W, 45);
 
@@ -1619,11 +1582,10 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(bx, WORLD_H - 45 - bh, 130, bh);
 
-      // Numeral 67 nos muros/lajes
       ctx.fillStyle = (bx / 180) % 2 === 0 ? '#fbbf24' : '#38bdf8';
       ctx.font = '900 16px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText((bx / 180) % 2 === 0 ? '67' : 'SESSENTA E SETE', bx + 65, WORLD_H - 45 - bh / 2 + 5);
+      ctx.fillText((bx / 180) % 2 === 0 ? '67' : 'SIX SEVEN', bx + 65, WORLD_H - 45 - bh / 2 + 5);
     }
 
     // Bordas do céu
@@ -1670,7 +1632,6 @@
       ctx.fill(); ctx.stroke();
     }
 
-    // Varetas
     ctx.strokeStyle = 'rgba(0,0,0,0.38)';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -1678,7 +1639,6 @@
     ctx.moveTo(-22, -6); ctx.lineTo(22, -6);
     ctx.stroke();
 
-    // Estampa "67" discreta no centro da pipa
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = '900 9px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
@@ -1690,6 +1650,8 @@
   function drawKite(k) {
     if (!k.alive) return;
 
+    const protectedNow = isKiteProtected(k);
+
     // Pipeiro na laje
     ctx.fillStyle = k.id === myId ? '#fbbf24' : '#94a3b8';
     ctx.beginPath();
@@ -1697,16 +1659,24 @@
     ctx.fill();
     ctx.fillRect(k.anchorX - 5, k.anchorY - 6, 10, 14);
 
-    // Linha
+    // Linha (fica azul tracejada durante os 3 segundos de proteção)
     const midX = (k.anchorX + k.x) / 2 + (k.pulling ? 0 : 18);
     const midY = (k.anchorY + k.y) / 2 + (k.pulling ? 0 : 26);
 
+    ctx.save();
     ctx.beginPath();
     ctx.moveTo(k.anchorX, k.anchorY - 6);
     ctx.quadraticCurveTo(midX, midY, k.x, k.y);
-    ctx.strokeStyle = k.lineType === 'chilena' ? '#f43f5e' : (k.lineType === 'cerol' ? '#facc15' : 'rgba(255,255,255,0.88)');
-    ctx.lineWidth = k.pulling ? 2.4 : 1.4;
+    if (protectedNow) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2.2;
+    } else {
+      ctx.strokeStyle = k.lineType === 'chilena' ? '#f43f5e' : (k.lineType === 'cerol' ? '#facc15' : 'rgba(255,255,255,0.88)');
+      ctx.lineWidth = k.pulling ? 2.4 : 1.4;
+    }
     ctx.stroke();
+    ctx.restore();
 
     // Rabiola
     if (k.tail && k.tail.length > 0) {
@@ -1727,17 +1697,25 @@
       });
     }
 
-    drawKiteShape(k.x, k.y, k.angle, k.color, k.model, 1);
+    drawKiteShape(k.x, k.y, k.angle, k.color, k.model, protectedNow ? 0.82 : 1);
 
-    // Aura azul se estiver protegido na Zona Segura
-    if (isKiteProtected(k)) {
+    // Aura circular + contador de 3 segundos ao redor da pipa protegida
+    if (protectedNow) {
+      const remSec = Math.max(0.1, ((k.safeUntil - Date.now()) / 1000)).toFixed(1);
       ctx.save();
       ctx.translate(k.x, k.y);
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      ctx.arc(0, 0, 36, 0, Math.PI * 2);
+      ctx.arc(0, 0, 38, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = '900 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`🛡️ ${remSec}s`, 0, 48);
       ctx.restore();
     }
 
@@ -1760,7 +1738,7 @@
     ctx.fillText(k.name, k.x, k.y - 35);
   }
 
-  // Minimapa no canto superior central para localizar outros jogadores no céu amplo
+  // Minimapa no centro inferior
   function drawMinimap() {
     const mw = 130;
     const mh = 68;
@@ -1776,19 +1754,9 @@
     ctx.fill();
     ctx.stroke();
 
-    // Zona segura no minimapa
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
-    ctx.fillRect(
-      mx + (SAFE_ZONE.x / WORLD_W) * mw,
-      my + (SAFE_ZONE.y / WORLD_H) * mh,
-      (SAFE_ZONE.w / WORLD_W) * mw,
-      (SAFE_ZONE.h / WORLD_H) * mh
-    );
-
-    // Pontos dos jogadores
     Object.values(players).forEach(p => {
       if (!p.alive) return;
-      ctx.fillStyle = p.id === myId ? '#fde047' : '#ef4444';
+      ctx.fillStyle = isKiteProtected(p) ? '#38bdf8' : (p.id === myId ? '#fde047' : '#ef4444');
       ctx.beginPath();
       ctx.arc(mx + (p.x / WORLD_W) * mw, my + (p.y / WORLD_H) * mh, p.id === myId ? 3.5 : 3, 0, Math.PI * 2);
       ctx.fill();
@@ -1797,7 +1765,7 @@
     ctx.fillStyle = 'rgba(255,255,255,0.65)';
     ctx.font = '800 8px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('RADAR 67', mx + mw / 2, my + 10);
+    ctx.fillText('RADAR 67 • SIX SEVEN', mx + mw / 2, my + 10);
     ctx.restore();
   }
 
@@ -1809,7 +1777,6 @@
       ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
     }
 
-    // Câmera panorâmica seguindo o jogador pelo mapa amplo
     const halfW = (W / 2) / cameraZoom;
     const halfH = (H / 2) / cameraZoom;
     const clampedCamX = Math.max(halfW, Math.min(WORLD_W - halfW, camX));
