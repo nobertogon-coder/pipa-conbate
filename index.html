@@ -329,36 +329,6 @@
   }
   @keyframes pulseMic { from { opacity: 0.85; } to { opacity: 1; } }
 
-  /* Mini Player de Música (Forrest Frank) */
-  .music-bar {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 6px;
-    padding-top: 5px;
-    border-top: 1px solid rgba(255,255,255,0.14);
-  }
-  .btn-music {
-    padding: 4px 7px;
-    background: rgba(251, 191, 36, 0.22);
-    color: #fde047;
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    border-radius: 7px;
-    font-weight: 800;
-    font-size: 10px;
-    cursor: pointer;
-  }
-  .btn-music:active { transform: scale(0.94); }
-  .track-name {
-    font-size: 10px;
-    font-weight: 700;
-    color: #e2e8f0;
-    max-width: 105px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   #kill-feed {
     position: fixed;
     top: 12px;
@@ -652,11 +622,6 @@
         <button class="btn-fs" id="btn-fullscreen" title="Tela Cheia / Deitar">⛶</button>
       </div>
       <div id="voice-audio-container" style="display:none;"></div>
-      <div class="music-bar">
-        <button class="btn-music" id="btn-music-toggle" title="Tocar / Pausar">⏸️</button>
-        <button class="btn-music" id="btn-music-next" title="Próxima música">⏭️</button>
-        <span class="track-name" id="track-title">Forrest Frank</span>
-      </div>
     </div>
 
     <div class="panel">
@@ -786,6 +751,9 @@
   const AudioSys = {
     ctx: null,
     lastSpinTime: 0,
+    lastMoveTime: 0,
+    lastReelTime: 0,
+    lastRunTime: 0,
     init() {
       if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -797,6 +765,132 @@
       if (next === this.currentRelogioStyle) next = (next + 1) % 6;
       this.currentRelogioStyle = next;
     },
+    // Som direcional correspondente a cada movimento (Cima, Baixo, Esquerda, Direita)
+    playMove(dir) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastMoveTime < 0.14) return;
+      this.lastMoveTime = now;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      if (dir === 'up') {
+        // Subindo: assobio ascendente leve
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(580, now + 0.11);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      } else if (dir === 'down') {
+        // Descendo (mergulho): deslize descendente grave
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(190, now + 0.12);
+        gain.gain.setValueAtTime(0.10, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      } else if (dir === 'left') {
+        // Esquerda: rasgada de vento grave-média
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(270, now + 0.10);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      } else {
+        // Direita: rasgada de vento média-aguda
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(390, now);
+        osc.frequency.exponentialRampToValueAtTime(490, now + 0.10);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      }
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    },
+    // Som de Puxar Linha (catraca da carretilha recolhendo)
+    playPullLine() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastReelTime < 0.085) return;
+      this.lastReelTime = now;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(680, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.04);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.045);
+    },
+    // Som de Descarregar Linha (carretilha girando solta)
+    playReleaseLine() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastReelTime < 0.09) return;
+      this.lastReelTime = now;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(300, now + 0.06);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.065);
+    },
+    // Som de Correr na Laje (passos rápidos)
+    playRunStep() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastRunTime < 0.16) return;
+      this.lastRunTime = now;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(58, now + 0.07);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.075);
+    },
+    // Som de Clique / Lente de Zoom da Câmera
+    playCameraClick(zoomIn = true) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(zoomIn ? 520 : 760, now);
+      osc.frequency.exponentialRampToValueAtTime(zoomIn ? 840 : 440, now + 0.06);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + 0.065);
+    },
+    // Som de Escudo / Proteção encerrada
+    playShieldReady() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [523, 659, 784].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t0 = now + i * 0.06;
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.11, t0);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(t0); osc.stop(t0 + 0.12);
+      });
+    },
     playRelogio(speedRatio = 1) {
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
@@ -806,7 +900,6 @@
       const style = this.currentRelogioStyle;
 
       if (style === 0) {
-        // 1. Boing de mola desenho animado
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
@@ -818,7 +911,6 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.15);
       } else if (style === 1) {
-        // 2. Pato de borracha ("quack-quack")
         const osc = this.ctx.createOscillator();
         const filter = this.ctx.createBiquadFilter();
         const gain = this.ctx.createGain();
@@ -833,7 +925,6 @@
         osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.14);
       } else if (style === 2) {
-        // 3. Laser espacial ("piu-piu")
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'square';
@@ -844,7 +935,6 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.14);
       } else if (style === 3) {
-        // 4. Galinha / cacarejo agudo ("có-có")
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
@@ -856,7 +946,6 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.14);
       } else if (style === 4) {
-        // 5. Bolha estourando ("bloop")
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
@@ -867,7 +956,6 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.12);
       } else {
-        // 6. Buzina de palhaço ("fom-fom")
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sawtooth';
@@ -900,7 +988,6 @@
       this.lastCutStyle = style;
 
       if (style === 0) {
-        // 1. Trombone triste de desenho ("uó-uó-uó-uóóó")
         const notes = [311, 293, 277, 261];
         notes.forEach((freq, i) => {
           const osc = this.ctx.createOscillator();
@@ -916,7 +1003,6 @@
           osc.start(t0); osc.stop(t0 + dur);
         });
       } else if (style === 1) {
-        // 2. Apito de queda livre ("fiuuuuuu-ploft")
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sine';
@@ -927,7 +1013,6 @@
         osc.connect(gain); gain.connect(this.ctx.destination);
         osc.start(now); osc.stop(now + 0.54);
       } else if (style === 2) {
-        // 3. Risada eletrônica ("ha-ha-ha-ha!")
         [0, 0.11, 0.22, 0.33].forEach((offset, idx) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -940,7 +1025,6 @@
           osc.start(now + offset); osc.stop(now + offset + 0.09);
         });
       } else if (style === 3) {
-        // 4. Buzina dupla de festa ("bi-biiii!")
         [0, 0.15].forEach((offset, idx) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -953,7 +1037,6 @@
           osc.start(now + offset); osc.stop(now + offset + dur);
         });
       } else {
-        // 5. Mola maluca quicando ("boing-oing-oing")
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
@@ -981,52 +1064,6 @@
       osc.start(now); osc.stop(now + 0.05);
     }
   };
-
-  // =========================================================
-  // PLAYLIST DE MÚSICA DE FUNDO (FORREST FRANK)
-  // =========================================================
-  const PLAYLIST = [
-    { title: 'Forrest Frank - Good Day', src: 'good-day.mp3' },
-    { title: 'Forrest Frank - Keep It Simple', src: 'keep-it-simple.mp3' },
-    { title: 'Forrest Frank - No Longer Bound', src: 'no-longer-bound.mp3' },
-    { title: 'Forrest Frank - UP!', src: 'up.mp3' }
-  ];
-
-  let currentTrackIdx = 0;
-  const bgAudio = new Audio();
-  bgAudio.volume = 0.42;
-
-  function loadAndPlayTrack(idx) {
-    currentTrackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
-    const track = PLAYLIST[currentTrackIdx];
-    bgAudio.src = track.src;
-    document.getElementById('track-title').textContent = '🎵 ' + track.title.replace('Forrest Frank - ', '');
-    bgAudio.play().then(() => {
-      document.getElementById('btn-music-toggle').textContent = '⏸️';
-    }).catch(() => {
-      document.getElementById('btn-music-toggle').textContent = '▶️';
-    });
-  }
-
-  bgAudio.addEventListener('ended', () => loadAndPlayTrack(currentTrackIdx + 1));
-  bgAudio.addEventListener('error', () => {
-    document.getElementById('track-title').textContent = '🎵 Sem MP3 (' + PLAYLIST[currentTrackIdx].src + ')';
-  });
-
-  document.getElementById('btn-music-toggle').addEventListener('click', () => {
-    if (bgAudio.paused) {
-      if (!bgAudio.src) loadAndPlayTrack(currentTrackIdx);
-      else bgAudio.play();
-      document.getElementById('btn-music-toggle').textContent = '⏸️';
-    } else {
-      bgAudio.pause();
-      document.getElementById('btn-music-toggle').textContent = '▶️';
-    }
-  });
-
-  document.getElementById('btn-music-next').addEventListener('click', () => {
-    loadAndPlayTrack(currentTrackIdx + 1);
-  });
 
 
   // =========================================================
@@ -1186,6 +1223,8 @@
   let cameraZoom = ZOOM_LEVELS[zoomIndex].scale;
 
   function setZoomLevel(newIdx) {
+    AudioSys.init();
+    AudioSys.playCameraClick(newIdx < zoomIndex);
     zoomIndex = (newIdx + ZOOM_LEVELS.length) % ZOOM_LEVELS.length;
     cameraZoom = ZOOM_LEVELS[zoomIndex].scale;
     document.getElementById('zoom-level-tip').textContent = `Zoom ${zoomIndex + 1}/5`;
@@ -1481,7 +1520,6 @@
   document.getElementById('btn-start').addEventListener('click', () => {
     AudioSys.init();
     requestLandscapeFullscreen();
-    loadAndPlayTrack(0);
 
     const nick = document.getElementById('nickname').value.trim() || ('Piloto67_' + Math.floor(Math.random() * 90 + 10));
     localStorage.setItem('pipa_nick', nick);
@@ -1582,13 +1620,14 @@
 
       if (me.debiqueTimer > 0) me.debiqueTimer--;
 
-      if (keys['ArrowLeft'] || keys['KeyA']) me.vx -= accel;
-      if (keys['ArrowRight'] || keys['KeyD']) me.vx += accel;
-      if (keys['ArrowUp'] || keys['KeyW']) me.vy -= accel;
-      if (keys['ArrowDown'] || keys['KeyS']) me.vy += accel;
+      if (keys['ArrowLeft'] || keys['KeyA']) { me.vx -= accel; AudioSys.playMove('left'); }
+      if (keys['ArrowRight'] || keys['KeyD']) { me.vx += accel; AudioSys.playMove('right'); }
+      if (keys['ArrowUp'] || keys['KeyW']) { me.vy -= accel; AudioSys.playMove('up'); }
+      if (keys['ArrowDown'] || keys['KeyS']) { me.vy += accel; AudioSys.playMove('down'); }
 
       if (keys['RunBase']) {
         me.anchorX = Math.max(80, Math.min(WORLD_W - 80, me.anchorX + runDir * 3.5));
+        AudioSys.playRunStep();
       } else {
         me.anchorX += (me.x - me.anchorX) * 0.025;
       }
@@ -1596,12 +1635,14 @@
       if (keys['KeyP']) {
         me.vy -= 0.30;
         me.linePct = Math.min(100, me.linePct + 0.14);
+        AudioSys.playPullLine();
       }
 
       if (me.releasing) {
         me.vy += 0.24;
         me.vx += windGust * 1.4;
         me.linePct = Math.max(5, me.linePct - 0.16);
+        AudioSys.playReleaseLine();
       }
 
       if (me.spinning) {
@@ -1648,6 +1689,7 @@
       } else {
         shieldEl.style.display = 'none';
         if (hadShieldLastFrame) {
+          AudioSys.playShieldReady();
           addFeed('⚔️ Proteção encerrada! Relo liberado!');
         }
       }
