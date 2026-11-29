@@ -87,7 +87,7 @@
     border-radius: 20px;
     padding: 18px 22px;
     width: 100%;
-    max-width: 560px;
+    max-width: 580px;
     box-shadow: 0 25px 65px rgba(0, 0, 0, 0.55);
     color: #0f172a;
     border: 1px solid rgba(255, 255, 255, 0.7);
@@ -138,7 +138,7 @@
     padding: 9px 12px;
     border: 2px solid #cbd5e1;
     border-radius: 10px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     color: #0f172a;
     outline: none;
@@ -304,6 +304,36 @@
     font-weight: 800;
     font-size: 10px;
     cursor: pointer;
+  }
+
+  /* Mini Player de Música (Forrest Frank) */
+  .music-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+  }
+  .btn-music {
+    padding: 4px 7px;
+    background: rgba(251, 191, 36, 0.22);
+    color: #fde047;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .btn-music:active { transform: scale(0.94); }
+  .track-name {
+    font-size: 10px;
+    font-weight: 700;
+    color: #e2e8f0;
+    max-width: 105px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   #kill-feed {
@@ -520,7 +550,7 @@
   <div class="card">
     <div class="card-header">
       <h1>🪁 Pipa Combate 67 • Six Seven</h1>
-      <p>Arena ampla • Escudo de 3s ao voltar • Jogue com o celular de lado</p>
+      <p>Pipa Six Seven animada • 5 níveis de zoom • Escudo de 3s ao voltar</p>
     </div>
 
     <div class="form-grid">
@@ -537,12 +567,23 @@
       <div class="form-group">
         <label for="kite-model">Modelo da Pipa</label>
         <select id="kite-model">
+          <option value="sixseven">🙌 Pipa Six Seven (Mãos Mexendo)</option>
           <option value="pipa">Pipa Murcha (Equilibrada)</option>
-          <option value="raia">Raia Veloz (Sem Rabiola)</option>
-          <option value="peixinho">Peixinho (Ágil no Giro)</option>
+          <option value="raia">Raia Veloz</option>
+          <option value="peixinho">Peixinho</option>
         </select>
       </div>
 
+      <div class="form-group">
+        <label for="tail-option">Rabiola</label>
+        <select id="tail-option">
+          <option value="com">Com Rabiola (Mais Estável)</option>
+          <option value="sem">Sem Rabiola (Mais Rápida)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid">
       <div class="form-group">
         <label for="line-type">Tipo de Linha</label>
         <select id="line-type">
@@ -551,18 +592,18 @@
           <option value="chilena">Chilena (1.7x)</option>
         </select>
       </div>
-    </div>
 
-    <div class="form-group">
-      <label>Cor da Pipa</label>
-      <div class="color-picker" id="color-picker">
-        <div class="color-dot active" data-color="#ef4444" style="background:#ef4444"></div>
-        <div class="color-dot" data-color="#3b82f6" style="background:#3b82f6"></div>
-        <div class="color-dot" data-color="#eab308" style="background:#eab308"></div>
-        <div class="color-dot" data-color="#22c55e" style="background:#22c55e"></div>
-        <div class="color-dot" data-color="#a855f7" style="background:#a855f7"></div>
-        <div class="color-dot" data-color="#f97316" style="background:#f97316"></div>
-        <div class="color-dot" data-color="#111827" style="background:#111827"></div>
+      <div class="form-group">
+        <label>Cor da Pipa</label>
+        <div class="color-picker" id="color-picker">
+          <div class="color-dot active" data-color="#ef4444" style="background:#ef4444"></div>
+          <div class="color-dot" data-color="#3b82f6" style="background:#3b82f6"></div>
+          <div class="color-dot" data-color="#eab308" style="background:#eab308"></div>
+          <div class="color-dot" data-color="#22c55e" style="background:#22c55e"></div>
+          <div class="color-dot" data-color="#a855f7" style="background:#a855f7"></div>
+          <div class="color-dot" data-color="#f97316" style="background:#f97316"></div>
+          <div class="color-dot" data-color="#111827" style="background:#111827"></div>
+        </div>
       </div>
     </div>
 
@@ -585,6 +626,11 @@
         <button class="btn-wpp" id="btn-share-wpp">📲 WhatsApp</button>
         <button class="btn-copy" id="btn-copy-link" title="Copiar link">🔗</button>
         <button class="btn-fs" id="btn-fullscreen" title="Tela Cheia / Deitar">⛶</button>
+      </div>
+      <div class="music-bar">
+        <button class="btn-music" id="btn-music-toggle" title="Tocar / Pausar">⏸️</button>
+        <button class="btn-music" id="btn-music-next" title="Próxima música">⏭️</button>
+        <span class="track-name" id="track-title">Forrest Frank</span>
       </div>
     </div>
 
@@ -616,12 +662,12 @@
     <div class="right-cluster">
       <div class="round-grid">
         <div></div>
-        <button class="game-circle-btn btn-md" id="btn-focus" title="Foco / Zoom">
+        <button class="game-circle-btn btn-md" id="btn-focus" title="Zoom - (Afastar)">
           <svg viewBox="0 0 24 24">
             <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 11.5c-2.48 0-4.5-2.02-4.5-4.5S9.52 7.5 12 7.5s4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z"/>
             <path d="M12 9.5a2.5 2.5 0 1 0 2.5 2.5h-1.2a1.3 1.3 0 1 1-1.3-1.3V9.5z"/>
           </svg>
-          <span class="btn-label-tip">Foco</span>
+          <span class="btn-label-tip" id="zoom-out-tip">Zoom -</span>
         </button>
 
         <button class="game-circle-btn btn-lg" id="btn-debicar" title="Debicar / Puxão">
@@ -642,11 +688,11 @@
           <span class="btn-label-tip">Correr</span>
         </button>
 
-        <button class="game-circle-btn btn-md" id="btn-cam" title="Câmera">
+        <button class="game-circle-btn btn-md" id="btn-cam" title="Zoom + / 5 Níveis de Câmera">
           <svg viewBox="0 0 24 24">
             <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
           </svg>
-          <span class="btn-label-tip">Câmera</span>
+          <span class="btn-label-tip" id="zoom-level-tip">Zoom 3/5</span>
         </button>
 
         <button class="game-circle-btn btn-md" id="btn-relogio" title="Dar Relógio">
@@ -694,7 +740,6 @@
   let W = canvas.width = window.innerWidth;
   let H = canvas.height = window.innerHeight;
 
-  // Mundo amplo para jogar com o celular de lado
   const WORLD_W = 2400;
   const WORLD_H = 1250;
 
@@ -802,6 +847,52 @@
     }
   };
 
+  // =========================================================
+  // PLAYLIST DE MÚSICA DE FUNDO (FORREST FRANK)
+  // =========================================================
+  const PLAYLIST = [
+    { title: 'Forrest Frank - Good Day', src: 'good-day.mp3' },
+    { title: 'Forrest Frank - Keep It Simple', src: 'keep-it-simple.mp3' },
+    { title: 'Forrest Frank - No Longer Bound', src: 'no-longer-bound.mp3' },
+    { title: 'Forrest Frank - UP!', src: 'up.mp3' }
+  ];
+
+  let currentTrackIdx = 0;
+  const bgAudio = new Audio();
+  bgAudio.volume = 0.42;
+
+  function loadAndPlayTrack(idx) {
+    currentTrackIdx = (idx + PLAYLIST.length) % PLAYLIST.length;
+    const track = PLAYLIST[currentTrackIdx];
+    bgAudio.src = track.src;
+    document.getElementById('track-title').textContent = '🎵 ' + track.title.replace('Forrest Frank - ', '');
+    bgAudio.play().then(() => {
+      document.getElementById('btn-music-toggle').textContent = '⏸️';
+    }).catch(() => {
+      document.getElementById('btn-music-toggle').textContent = '▶️';
+    });
+  }
+
+  bgAudio.addEventListener('ended', () => loadAndPlayTrack(currentTrackIdx + 1));
+  bgAudio.addEventListener('error', () => {
+    document.getElementById('track-title').textContent = '🎵 Sem MP3 (' + PLAYLIST[currentTrackIdx].src + ')';
+  });
+
+  document.getElementById('btn-music-toggle').addEventListener('click', () => {
+    if (bgAudio.paused) {
+      if (!bgAudio.src) loadAndPlayTrack(currentTrackIdx);
+      else bgAudio.play();
+      document.getElementById('btn-music-toggle').textContent = '⏸️';
+    } else {
+      bgAudio.pause();
+      document.getElementById('btn-music-toggle').textContent = '▶️';
+    }
+  });
+
+  document.getElementById('btn-music-next').addEventListener('click', () => {
+    loadAndPlayTrack(currentTrackIdx + 1);
+  });
+
   // --- Tela Cheia e Orientação Paisagem (Celular de Lado) ---
   async function requestLandscapeFullscreen() {
     try {
@@ -834,13 +925,34 @@
   const savedNick = localStorage.getItem('pipa_nick');
   if (savedNick) document.getElementById('nickname').value = savedNick;
 
-  // --- Física Equilibrada ---
+  // --- Física e Modelos (Com opção Com Rabiola / Sem Rabiola) ---
   const LINE_POWER = { pura: 1.0, cerol: 1.35, chilena: 1.7 };
   const MODEL_STATS = {
-    pipa: { speed: 0.78, turn: 0.12, tail: 14 },
-    raia: { speed: 0.94, turn: 0.16, tail: 0 },
-    peixinho: { speed: 0.86, turn: 0.14, tail: 8 }
+    sixseven: { speed: 0.85, turn: 0.14 },
+    pipa:     { speed: 0.78, turn: 0.12 },
+    raia:     { speed: 0.94, turn: 0.16 },
+    peixinho: { speed: 0.86, turn: 0.14 }
   };
+
+  // =========================================================
+  // 5 NÍVEIS DE ZOOM DE CÂMERA (DE MUITO PERTO A MUITO LONGE)
+  // =========================================================
+  const ZOOM_LEVELS = [
+    { scale: 1.55, label: '1/5 Muito Perto' },
+    { scale: 1.25, label: '2/5 Perto' },
+    { scale: 1.00, label: '3/5 Médio' },
+    { scale: 0.72, label: '4/5 Longe' },
+    { scale: 0.50, label: '5/5 Muito Longe' }
+  ];
+  let zoomIndex = 2; // Começa no nível 3/5 (1.00x)
+  let cameraZoom = ZOOM_LEVELS[zoomIndex].scale;
+
+  function setZoomLevel(newIdx) {
+    zoomIndex = (newIdx + ZOOM_LEVELS.length) % ZOOM_LEVELS.length;
+    cameraZoom = ZOOM_LEVELS[zoomIndex].scale;
+    document.getElementById('zoom-level-tip').textContent = `Zoom ${zoomIndex + 1}/5`;
+    addFeed(`🎥 Câmera: ${ZOOM_LEVELS[zoomIndex].label}`);
+  }
 
   let myId = 'player_' + Math.random().toString(36).substr(2, 9);
   let roomName = 'SIX-SEVEN-67';
@@ -848,7 +960,6 @@
   let mqttConnected = false;
   let lastNetSend = 0;
   let gameRunning = false;
-  let cameraZoom = 1.0;
   let camX = WORLD_W / 2;
   let camY = WORLD_H / 2;
   let windGust = 0.035;
@@ -859,7 +970,6 @@
   const floatingKites = [];
   const sparks = [];
 
-  // Nuvens espalhadas pelo céu amplo
   const clouds = Array.from({ length: 14 }, (_, idx) => ({
     x: (idx * 190) % WORLD_W,
     y: 120 + (idx % 5) * 140,
@@ -868,7 +978,6 @@
     has67: idx % 2 === 0
   }));
 
-  // Cartazes aéreos "67" e "SIX SEVEN" + Mão do 67 espalhados pelo céu
   const skyBanners67 = [
     { x: 420, y: 240, text: '67 • SIX SEVEN', sub: 'ARENA SKY 67', hand: true },
     { x: 1050, y: 310, text: '67', sub: 'SIX SEVEN SQUAD', hand: true },
@@ -958,15 +1067,14 @@
     () => { keys['RunBase'] = false; }
   );
 
+  // Botão Olho: Afasta a câmera (vai para mais longe entre as 5 opções)
   document.getElementById('btn-focus').addEventListener('click', () => {
-    cameraZoom = cameraZoom === 1.0 ? 0.78 : (cameraZoom === 0.78 ? 1.25 : 1.0);
-    const label = cameraZoom < 1 ? '👁️ Visão Ampla (Mapa)' : (cameraZoom > 1 ? '👁️ Zoom de Relo' : '👁️ Visão Padrão');
-    addFeed(label);
+    setZoomLevel(zoomIndex + 1);
   });
 
+  // Botão Câmera: Alterna entre as 5 opções de zoom (Muito Perto -> Perto -> Médio -> Longe -> Muito Longe)
   document.getElementById('btn-cam').addEventListener('click', () => {
-    cameraZoom = cameraZoom === 0.75 ? 1.0 : 0.75;
-    addFeed(cameraZoom < 1 ? '🎥 Câmera Panorâmica 67' : '🎥 Câmera Aproximada');
+    setZoomLevel(zoomIndex + 1);
   });
 
   function getInviteUrl() {
@@ -990,15 +1098,14 @@
     }
   });
 
-  // Ao entrar ou voltar na morra: nasce em posição livre e recebe 3 segundos exatos de escudo (não corta e não é cortado)
-  function createKiteEntity(id, name, model, color, lineType) {
+  function createKiteEntity(id, name, model, color, lineType, hasTail = true) {
     const spawnX = 320 + Math.random() * (WORLD_W - 640);
     const spawnY = 260 + Math.random() * (WORLD_H - 560);
     const anchorX = spawnX;
-    const stats = MODEL_STATS[model] || MODEL_STATS.pipa;
-    const tail = Array.from({ length: stats.tail }, (_, i) => ({ x: spawnX, y: spawnY + i * 8 }));
+    const tailLen = hasTail ? 14 : 0;
+    const tail = Array.from({ length: tailLen }, (_, i) => ({ x: spawnX, y: spawnY + i * 8 }));
     return {
-      id, name, model, color, lineType,
+      id, name, model, color, lineType, hasTail,
       x: spawnX, y: spawnY, vx: 0, vy: 0,
       anchorX, anchorY: WORLD_H - 45,
       angle: 0,
@@ -1011,7 +1118,7 @@
       alive: true,
       kills: 0,
       tension: 0,
-      safeUntil: Date.now() + 3000, // 3 segundos de proteção ao entrar/voltar
+      safeUntil: Date.now() + 3000,
       tail,
       lastSeen: Date.now()
     };
@@ -1091,17 +1198,22 @@
     if (!data || data.sender === myId) return;
     if (data.type === 'state') {
       const remote = data.player;
+      const remoteHasTail = remote.hasTail !== undefined ? remote.hasTail : (remote.model !== 'raia');
       if (!players[remote.id]) {
-        const stats = MODEL_STATS[remote.model] || MODEL_STATS.pipa;
-        const tail = Array.from({ length: stats.tail }, (_, i) => ({ x: remote.x, y: remote.y + i * 8 }));
+        const tailLen = remoteHasTail ? 14 : 0;
+        const tail = Array.from({ length: tailLen }, (_, i) => ({ x: remote.x, y: remote.y + i * 8 }));
         players[remote.id] = {
           ...remote,
+          hasTail: remoteHasTail,
           anchorY: WORLD_H - 45,
           tail
         };
         addFeed(`🪁 ${remote.name} entrou na sala!`);
       } else {
-        Object.assign(players[remote.id], remote, { anchorY: WORLD_H - 45 });
+        Object.assign(players[remote.id], remote, {
+          hasTail: remoteHasTail,
+          anchorY: WORLD_H - 45
+        });
       }
       players[remote.id].lastSeen = Date.now();
     } else if (data.type === 'cut') {
@@ -1127,17 +1239,19 @@
   document.getElementById('btn-start').addEventListener('click', () => {
     AudioSys.init();
     requestLandscapeFullscreen();
+    loadAndPlayTrack(0);
 
     const nick = document.getElementById('nickname').value.trim() || ('Piloto67_' + Math.floor(Math.random() * 90 + 10));
     localStorage.setItem('pipa_nick', nick);
     const model = document.getElementById('kite-model').value;
+    const hasTail = document.getElementById('tail-option').value === 'com';
     const lineType = document.getElementById('line-type').value;
     roomName = document.getElementById('room-code').value.trim().toUpperCase() || 'SIX-SEVEN-67';
 
     const newUrl = `${window.location.pathname}?sala=${encodeURIComponent(roomName)}`;
     window.history.replaceState({}, '', newUrl);
 
-    players[myId] = createKiteEntity(myId, nick, model, selectedColor, lineType);
+    players[myId] = createKiteEntity(myId, nick, model, selectedColor, lineType, hasTail);
     camX = players[myId].x;
     camY = players[myId].y;
     hadShieldLastFrame = true;
@@ -1152,7 +1266,7 @@
 
   document.getElementById('btn-respawn').addEventListener('click', () => {
     const old = players[myId];
-    const fresh = createKiteEntity(myId, old.name, old.model, old.color, old.lineType);
+    const fresh = createKiteEntity(myId, old.name, old.model, old.color, old.lineType, old.hasTail);
     fresh.kills = old.kills;
     players[myId] = fresh;
     camX = fresh.x;
@@ -1213,8 +1327,11 @@
 
     const me = players[myId];
     if (me && me.alive) {
-      const stats = MODEL_STATS[me.model];
-      const accel = 0.48 * stats.speed;
+      const stats = MODEL_STATS[me.model] || MODEL_STATS.pipa;
+      // Sem rabiola dá um bônus de velocidade e giro mais rápido
+      const tailSpeedBonus = me.hasTail ? 1.0 : 1.12;
+      const tailTurnBonus = me.hasTail ? 1.0 : 1.25;
+      const accel = 0.48 * stats.speed * tailSpeedBonus;
 
       me.pulling = !!(keys['Space'] || keys['KeyP'] || me.debiqueTimer > 0);
       me.releasing = !!(keys['ShiftLeft'] || keys['ShiftRight']);
@@ -1246,8 +1363,8 @@
 
       if (me.spinning) {
         const dir = keys['KeyQ'] ? -1 : 1;
-        me.spinVel += dir * 0.038;
-        me.spinVel = Math.max(-0.23, Math.min(0.23, me.spinVel));
+        me.spinVel += dir * 0.038 * tailTurnBonus;
+        me.spinVel = Math.max(-0.25, Math.min(0.25, me.spinVel));
         me.angle += me.spinVel;
         me.vx += Math.sin(me.angle) * 0.38;
         me.vy -= Math.cos(me.angle) * 0.32;
@@ -1256,7 +1373,7 @@
         me.spinVel *= 0.82;
         me.angle += me.spinVel;
         const targetAngle = me.vx * 0.09;
-        me.angle += (targetAngle - me.angle) * stats.turn;
+        me.angle += (targetAngle - me.angle) * (stats.turn * tailTurnBonus);
       }
 
       me.vx += windGust;
@@ -1278,7 +1395,6 @@
       lBar.style.width = pctInt + '%';
       lBar.style.background = pctInt < 25 ? '#ef4444' : (pctInt < 50 ? '#f59e0b' : '#22c55e');
 
-      // Contagem regressiva da proteção de 3 segundos ao entrar/voltar
       const shieldEl = document.getElementById('shield-status');
       const currentlyProtected = isKiteProtected(me);
       if (currentlyProtected) {
@@ -1295,7 +1411,6 @@
       hadShieldLastFrame = currentlyProtected;
     }
 
-    // Combate: durante os 3 segundos de proteção ao voltar, não corta e não é cortado
     const allHumans = Object.values(players).filter(k => k.alive);
     let myInContact = false;
 
@@ -1304,7 +1419,6 @@
         const a = allHumans[i];
         const b = allHumans[j];
 
-        // Se qualquer um dos dois estiver nos 3 segundos de escudo, não há corte nem tensão
         if (isKiteProtected(a) || isKiteProtected(b)) continue;
 
         const hit = getLineIntersection(
@@ -1383,6 +1497,7 @@
             id: me.id,
             name: me.name,
             model: me.model,
+            hasTail: me.hasTail,
             color: me.color,
             lineType: me.lineType,
             x: me.x,
@@ -1416,7 +1531,7 @@
   }
 
   function updateTail(k) {
-    if (!k.tail || k.tail.length === 0) return;
+    if (!k.hasTail || !k.tail || k.tail.length === 0) return;
     const tailAttachX = k.x - Math.sin(k.angle) * 20;
     const tailAttachY = k.y + Math.cos(k.angle) * 20;
     let prevX = tailAttachX;
@@ -1446,12 +1561,12 @@
   // =========================================================
   // DESENHO DO ÍCONE DA MÃO DO "67" (GESTO DE BALANÇAR AS MÃOS)
   // =========================================================
-  function drawHand67Icon(x, y, scale = 1) {
+  function drawHand67Icon(x, y, scale = 1, speed = 0.006) {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    const sway = Math.sin(Date.now() * 0.006) * 5;
+    const sway = Math.sin(Date.now() * speed) * 6;
 
     // Mão Esquerda (6)
     ctx.save();
@@ -1468,7 +1583,7 @@
     ctx.restore();
 
     // Setas de movimento alternado (sobe/desce do gesto 67)
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(-38, -8); ctx.lineTo(-38, 8);
@@ -1524,7 +1639,7 @@
     ctx.fillText('SIX SEVEN', WORLD_W / 2, 615);
     ctx.restore();
 
-    // Placas aéreas e balões "67" + "SIX SEVEN" + Mão do 67 espalhados pelo céu
+    // Placas aéreas "67" + "SIX SEVEN" + Mão do 67 espalhados pelo céu
     skyBanners67.forEach((b, i) => {
       const floatY = b.y + Math.sin(Date.now() * 0.002 + i) * 10;
       ctx.save();
@@ -1594,6 +1709,9 @@
     ctx.strokeRect(10, 10, WORLD_W - 20, WORLD_H - 20);
   }
 
+  // =========================================================
+  // DESENHO DOS MODELOS DE PIPA (INCLUINDO A PIPA SIX SEVEN)
+  // =========================================================
   function drawKiteShape(x, y, angle, color, model, alpha = 1) {
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -1603,6 +1721,53 @@
     ctx.fillStyle = color;
     ctx.strokeStyle = '#0f172a';
     ctx.lineWidth = 2;
+
+    if (model === 'sixseven') {
+      // Pipa Six Seven Especial: formato hexagonal largo + mãos animadas mexendo nas laterais
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.lineTo(26, -8);
+      ctx.lineTo(15, 24);
+      ctx.lineTo(-15, 24);
+      ctx.lineTo(-26, -8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Varetas
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -27); ctx.lineTo(0, 24);
+      ctx.moveTo(-25, -7); ctx.lineTo(25, -7);
+      ctx.stroke();
+
+      // Numeral 67 no centro
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('67', 0, 6);
+
+      // Mãos animadas mexendo (subindo e descendo alternadamente) nas asas da pipa
+      const handWave = Math.sin(Date.now() * 0.011) * 7;
+
+      // Mão Esquerda mexendo
+      ctx.save();
+      ctx.translate(-31, -4 - handWave);
+      ctx.rotate(-0.25 + Math.sin(Date.now() * 0.011) * 0.15);
+      drawSinglePalm('#fde047', '#0f172a');
+      ctx.restore();
+
+      // Mão Direita mexendo
+      ctx.save();
+      ctx.translate(31, -4 + handWave);
+      ctx.rotate(0.25 - Math.sin(Date.now() * 0.011) * 0.15);
+      drawSinglePalm('#fb923c', '#0f172a');
+      ctx.restore();
+
+      ctx.restore();
+      return;
+    }
 
     if (model === 'raia') {
       ctx.beginPath();
@@ -1659,7 +1824,7 @@
     ctx.fill();
     ctx.fillRect(k.anchorX - 5, k.anchorY - 6, 10, 14);
 
-    // Linha (fica azul tracejada durante os 3 segundos de proteção)
+    // Linha
     const midX = (k.anchorX + k.x) / 2 + (k.pulling ? 0 : 18);
     const midY = (k.anchorY + k.y) / 2 + (k.pulling ? 0 : 26);
 
@@ -1678,8 +1843,8 @@
     ctx.stroke();
     ctx.restore();
 
-    // Rabiola
-    if (k.tail && k.tail.length > 0) {
+    // Rabiola (desenhada apenas se k.hasTail estiver ativo)
+    if (k.hasTail && k.tail && k.tail.length > 0) {
       const startX = k.x - Math.sin(k.angle) * 20;
       const startY = k.y + Math.cos(k.angle) * 20;
       ctx.strokeStyle = '#0f172a';
@@ -1697,9 +1862,8 @@
       });
     }
 
-    drawKiteShape(k.x, k.y, k.angle, k.color, k.model, protectedNow ? 0.82 : 1);
+    drawKiteShape(k.x, k.y, k.angle, k.color, k.model, protectedNow ? 0.85 : 1);
 
-    // Aura circular + contador de 3 segundos ao redor da pipa protegida
     if (protectedNow) {
       const remSec = Math.max(0.1, ((k.safeUntil - Date.now()) / 1000)).toFixed(1);
       ctx.save();
@@ -1708,14 +1872,14 @@
       ctx.lineWidth = 3;
       ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      ctx.arc(0, 0, 38, 0, Math.PI * 2);
+      ctx.arc(0, 0, 42, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
       ctx.fillStyle = '#e0f2fe';
       ctx.font = '900 11px Segoe UI, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(`🛡️ ${remSec}s`, 0, 48);
+      ctx.fillText(`🛡️ ${remSec}s`, 0, 52);
       ctx.restore();
     }
 
@@ -1725,7 +1889,7 @@
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, 32, (Date.now() * 0.015) % (Math.PI * 2), ((Date.now() * 0.015) % (Math.PI * 2)) + 2.2);
+      ctx.arc(0, 0, 36, (Date.now() * 0.015) % (Math.PI * 2), ((Date.now() * 0.015) % (Math.PI * 2)) + 2.2);
       ctx.stroke();
       ctx.restore();
     }
@@ -1733,12 +1897,11 @@
     ctx.font = 'bold 12px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(0,0,0,0.65)';
-    ctx.fillText(k.name, k.x + 1, k.y - 34);
+    ctx.fillText(k.name, k.x + 1, k.y - 35);
     ctx.fillStyle = k.id === myId ? '#fde047' : '#ffffff';
-    ctx.fillText(k.name, k.x, k.y - 35);
+    ctx.fillText(k.name, k.x, k.y - 36);
   }
 
-  // Minimapa no centro inferior
   function drawMinimap() {
     const mw = 130;
     const mh = 68;
